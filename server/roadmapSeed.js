@@ -334,18 +334,18 @@ const ROADMAP = {
   },
   {
    "id": "p4",
-   "name": "Districts, sectors and hex-plot housing",
+   "name": "Districts and hex-plot housing",
    "weeks": "W15–19",
    "startWeek": 15,
    "endWeek": 19,
    "start": "2027-03-22",
    "end": "2027-04-25",
    "status": "not_started",
-   "goal": "ROB RUN's layout in Unity: 5 districts built from one template, hex plots inside sectors, several houses per plot that players rent, and all of it saved.",
+   "goal": "ROB RUN's layout in Unity: 5 districts built from one template, hex plots inside each district, several houses per plot that players rent, and all of it saved.",
    "deliverables": [
     {
      "id": "p4d1",
-     "text": "Data model: district > sector > hex plot > house (counts come from the hub's District & Housing section)"
+     "text": "Data model: district > hex plot > house (ROB RUN has no sector layer; counts come from the hub's District & Housing section)"
     },
     {
      "id": "p4d2",
@@ -361,7 +361,7 @@ const ROADMAP = {
     },
     {
      "id": "p4d5",
-     "text": "Sector streaming (additive scenes)"
+     "text": "District streaming in additive scenes"
     },
     {
      "id": "p4d6",
@@ -937,7 +937,7 @@ const ROADMAP = {
    "week": 15,
    "start": "2027-03-22",
    "phase": "p4",
-   "focus": "District template data model; one grey-box sector.",
+   "focus": "District template data model; one grey-box district with a few hex plots.",
    "clay": "Confirm hex and house counts from the housing section",
    "status": "not_started"
   },
@@ -964,7 +964,7 @@ const ROADMAP = {
    "week": 18,
    "start": "2027-04-12",
    "phase": "p4",
-   "focus": "Sector streaming; second sector; hero key art ($250).",
+   "focus": "District streaming; a full first district; hero key art ($250).",
    "clay": "Art direction on the key art",
    "status": "not_started"
   },
