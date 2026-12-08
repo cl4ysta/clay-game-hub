@@ -10,6 +10,7 @@ export const NAV = [
   { group: 'Game', id: 'plans', label: 'Plans' },
   { group: 'Game', id: 'housing', label: 'District & Housing Structure' },
   { group: 'Game', id: 'robrunloop', label: 'ROB RUN Gameplay Loop' },
+  { group: 'Game', id: 'robrunconflict', label: 'ROB RUN Conflict & Control' },
   { group: 'Production', id: 'roadmap', label: 'Roadmap' },
   { group: 'Production', id: 'timeline', label: 'Timeline' },
   { group: 'Production', id: 'decisions', label: 'Decisions' },

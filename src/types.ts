@@ -228,6 +228,30 @@ export type RobrunLoop = {
   sourceChecked: string;
 };
 
+export type ConflictAdapt = {
+  id: string;
+  topic: string;
+  proposal: string;
+  reason: string;
+};
+
+export type ConflictCapital = {
+  recorded: string;
+  verdict: string;
+};
+
+export type RobrunConflict = {
+  summary: string;
+  howToRead: string;
+  findings: HousingFinding[];
+  notInRobRun: IdItem[];
+  capitalAssault: ConflictCapital;
+  adaptNotes: ConflictAdapt[];
+  openQuestions: IdItem[];
+  source: string;
+  sourceChecked: string;
+};
+
 export type Decision = {
   id: string;
   date: string;
@@ -274,6 +298,7 @@ export type Hub = {
   housing: Housing;
   roadmap: Roadmap;
   robrunLoop: RobrunLoop;
+  robrunConflict: RobrunConflict;
   updatedAt: string;
 };
 
@@ -304,7 +329,8 @@ export type Section =
   | 'contentPolicy'
   | 'housing'
   | 'roadmap'
-  | 'robrunLoop';
+  | 'robrunLoop'
+  | 'robrunConflict';
 
 export type EditorProps = {
   hub: Hub;

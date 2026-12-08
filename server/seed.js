@@ -1,6 +1,7 @@
 import { seedHousing } from './housingSeed.js';
 import { seedRoadmap } from './roadmapSeed.js';
 import { seedRobrunLoop } from './robrunLoopSeed.js';
+import { seedRobrunConflict } from './robrunConflictSeed.js';
 import { seedNameShortlist } from './nameShortlist.js';
 
 function item(id, text) {
@@ -205,6 +206,14 @@ export function seedHub() {
       status: 'chosen',
       text: 'ROB RUN full loop documented; adapt/replace flags recorded',
       reason: 'The whole ROB RUN player journey is written up in the ROB RUN Gameplay Loop section, with sources and a confidence level on every step. Each step is flagged adapt, replace or not yet decided against the decisions already recorded here.',
+    },
+    {
+      id: 'dec-robrun-conflict',
+      seq: 24,
+      date: '2026-12-07',
+      status: 'chosen',
+      text: 'ROB RUN conflict settings documented; capital assault adapt notes drafted',
+      reason: 'Kefir’s official posts and Help Center were cross-checked with fan guides. Settlement titles cannot be seized before the wipe. District control requires a clan. Official docs do not publish cooldowns, tax rates, or a reputation gate. Capital assault was already named in the portal but not mechanically defined; the adapt notes are proposals.',
     },
   ];
 
@@ -535,6 +544,7 @@ export function seedHub() {
     housing: seedHousing(),
     roadmap: seedRoadmap(),
     robrunLoop: seedRobrunLoop(),
+    robrunConflict: seedRobrunConflict(),
     updatedAt: '2026-12-07T18:00:00.000Z',
   };
 }

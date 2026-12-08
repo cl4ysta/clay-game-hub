@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { HttpError } from './errors.js';
 import { seedRoadmap } from './roadmapSeed.js';
 import { seedRobrunLoop } from './robrunLoopSeed.js';
+import { seedRobrunConflict } from './robrunConflictSeed.js';
 import { emptyNameShortlist, seedNameShortlist } from './nameShortlist.js';
 
 export const SECTIONS = [
@@ -32,6 +33,7 @@ export const SECTIONS = [
   'housing',
   'roadmap',
   'robrunLoop',
+  'robrunConflict',
 ];
 
 const HUB_KEYS = [
@@ -485,6 +487,48 @@ function parseHousing(value) {
   };
 }
 
+function parseRobrunConflict(value) {
+  requireKeys(value, ['summary', 'howToRead', 'findings', 'notInRobRun', 'capitalAssault', 'adaptNotes', 'openQuestions', 'source', 'sourceChecked'], 'ROB RUN conflict');
+  expect(Array.isArray(value.findings), 'Findings must be a JSON array.');
+  expect(value.findings.length <= 100, 'Too many findings.');
+  expect(Array.isArray(value.adaptNotes), 'Adapt notes must be a JSON array.');
+  expect(value.adaptNotes.length <= 100, 'Too many adapt notes.');
+  const findingIds = new Set();
+  const adaptIds = new Set();
+  const capital = isObj(value.capitalAssault) ? value.capitalAssault : {};
+  return {
+    summary: text(value.summary, 3000, 'Summary'),
+    howToRead: text(value.howToRead, 3000, 'How to read'),
+    findings: value.findings.map((entry) => {
+      expect(isObj(entry), 'Each finding must be an object.');
+      return {
+        id: cleanId(entry.id, findingIds),
+        topic: text(entry.topic ?? '', 200, 'Finding topic'),
+        confidence: oneOf(entry.confidence ?? 'unverified', CONFIDENCE, 'Confidence'),
+        fact: text(entry.fact ?? '', 3000, 'Finding'),
+        sources: text(entry.sources ?? '', 2000, 'Finding sources'),
+      };
+    }),
+    notInRobRun: parseItems(value.notInRobRun, 'Not in ROB RUN', { textMax: 1000 }),
+    capitalAssault: {
+      recorded: text(capital.recorded ?? '', 6000, 'Capital assault record'),
+      verdict: text(capital.verdict ?? '', 2000, 'Capital assault verdict'),
+    },
+    adaptNotes: value.adaptNotes.map((entry) => {
+      expect(isObj(entry), 'Each adapt note must be an object.');
+      return {
+        id: cleanId(entry.id, adaptIds),
+        topic: text(entry.topic ?? '', 200, 'Adapt topic'),
+        proposal: text(entry.proposal ?? '', 2000, 'Proposal'),
+        reason: text(entry.reason ?? '', 2000, 'Reason'),
+      };
+    }),
+    openQuestions: parseItems(value.openQuestions, 'Conflict questions', { textMax: 1000 }),
+    source: text(value.source, 500, 'Source'),
+    sourceChecked: dateOrEmpty(value.sourceChecked ?? '', 'Source checked'),
+  };
+}
+
 function parseRobrunLoop(value) {
   requireKeys(value, ['summary', 'howToRead', 'steps', 'gaps', 'clayContext', 'source', 'sourceChecked'], 'ROB RUN loop');
   expect(Array.isArray(value.steps), 'Steps must be a JSON array.');
@@ -654,6 +698,7 @@ export function parseHub(body) {
     housing: parseHousing(body.housing),
     roadmap: body.roadmap === undefined ? seedRoadmap() : parseRoadmap(body.roadmap),
     robrunLoop: body.robrunLoop === undefined ? seedRobrunLoop() : parseRobrunLoop(body.robrunLoop),
+    robrunConflict: body.robrunConflict === undefined ? seedRobrunConflict() : parseRobrunConflict(body.robrunConflict),
   };
 }
 
@@ -738,6 +783,8 @@ export function applySection(hub, section, body) {
       return { ...hub, roadmap: parseRoadmap(body) };
     case 'robrunLoop':
       return { ...hub, robrunLoop: parseRobrunLoop(body) };
+    case 'robrunConflict':
+      return { ...hub, robrunConflict: parseRobrunConflict(body) };
     default:
       throw new HttpError(404, 'Unknown section.');
   }
@@ -799,6 +846,8 @@ export function sectionPayload(hub, section) {
       return hub.roadmap;
     case 'robrunLoop':
       return hub.robrunLoop;
+    case 'robrunConflict':
+      return hub.robrunConflict;
     default:
       return null;
   }

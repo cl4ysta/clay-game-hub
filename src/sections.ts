@@ -56,6 +56,8 @@ export function sectionPayload(hub: Hub, section: Section): unknown {
       return hub.roadmap;
     case 'robrunLoop':
       return hub.robrunLoop;
+    case 'robrunConflict':
+      return hub.robrunConflict;
   }
 }
 
@@ -149,6 +151,9 @@ export function copySection(target: Hub, source: Hub, section: Section) {
       return;
     case 'robrunLoop':
       target.robrunLoop = source.robrunLoop;
+      return;
+    case 'robrunConflict':
+      target.robrunConflict = source.robrunConflict;
       return;
   }
 }

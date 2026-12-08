@@ -1,4 +1,5 @@
 import { seedRobrunLoop } from './robrunLoopSeed.js';
+import { seedRobrunConflict } from './robrunConflictSeed.js';
 import { seedHousing } from './housingSeed.js';
 import { seedRoadmap } from './roadmapSeed.js';
 import { seedNameShortlist } from './nameShortlist.js';
@@ -7,7 +8,7 @@ import { seedHub } from './seed.js';
 import { sortDecisions } from './validate.js';
 
 function present(doc) {
-  return { ...doc, housing: doc.housing || seedHousing(), roadmap: doc.roadmap || seedRoadmap(), robrunLoop: doc.robrunLoop || seedRobrunLoop(), nameShortlist: doc.nameShortlist || seedNameShortlist(), decisions: sortDecisions(doc.decisions || []) };
+  return { ...doc, housing: doc.housing || seedHousing(), roadmap: doc.roadmap || seedRoadmap(), robrunLoop: doc.robrunLoop || seedRobrunLoop(), robrunConflict: doc.robrunConflict || seedRobrunConflict(), nameShortlist: doc.nameShortlist || seedNameShortlist(), decisions: sortDecisions(doc.decisions || []) };
 }
 
 const { Pool } = pg;
