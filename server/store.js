@@ -1,3 +1,4 @@
+import { seedHousing } from './housingSeed.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -6,7 +7,7 @@ import { sortDecisions } from './validate.js';
 import { openPostgres } from './postgres.js';
 
 export function present(doc) {
-  return { ...doc, decisions: sortDecisions(doc.decisions || []) };
+  return { ...doc, housing: doc.housing || seedHousing(), decisions: sortDecisions(doc.decisions || []) };
 }
 
 function openSqlite(dataDir) {

@@ -661,6 +661,240 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
   .game-title, .inline.game-title, input.game-title { font-size: 2.35rem; }
 }
 
+/* ---- District & Housing Structure ---- */
+.subnav a { display: inline-flex; align-items: center; }
+
+.mini button.on {
+  color: var(--accent);
+  border-color: rgba(212, 180, 138, 0.45);
+  background: var(--accent-dim);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.015);
+  min-width: 0;
+}
+
+.card-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 190px);
+  gap: 8px;
+}
+
+.card.conf-official { border-left-color: #8fbf9f; }
+.card.conf-secondary { border-left-color: var(--accent); }
+.card.conf-conflicting { border-left-color: #e0b366; }
+.card.conf-unverified { border-left-color: var(--danger); }
+.card.basis-mapped { border-left-color: var(--accent); }
+.card.basis-proposal { border-left-color: #8aa4d4; }
+
+.district-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+}
+
+.sources a { color: var(--accent); overflow-wrap: anywhere; }
+
+.panel h3 + .mini, .panel h3 + .stack, .panel h3 + .list, .panel h3 + .district-grid { margin-top: 0; }
+
+.main, .page { overflow-wrap: anywhere; }
+
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ---- Mobile and tablet ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+.drawer-close { display: none; }
+
+@media (max-width: 1024px), (pointer: coarse) {
+  :root { --tap: 44px; }
+
+  input, select, textarea { font-size: 16px; min-height: var(--tap); }
+
+  textarea { min-height: var(--tap); }
+
+  .btn, .row-actions > button, .gate-actions > button, .mini button, .pill, .subnav a,
+  .nav button, .menu-btn, .texty, button.primary {
+    min-height: var(--tap);
+    min-width: var(--tap);
+    font-size: 0.95rem;
+    touch-action: manipulation;
+  }
+
+  .pill { padding: 6px 14px; }
+
+  .mini button, .subnav a { padding: 8px 14px; }
+
+  .texty, .sources a { display: inline-flex; align-items: center; margin-top: 0; min-height: var(--tap); }
+
+  .inline { min-height: var(--tap); padding: 10px 10px; }
+
+  .row-actions { gap: 8px; width: 100%; }
+
+  .row-actions > button { flex: 1 1 72px; }
+
+  .row-actions select { flex: 2 1 140px; width: auto; min-width: 0; max-width: none; }
+
+  .tier .row-actions select { flex: 2 1 120px; max-width: none; }
+
+  .row, .goal, .question { padding: 8px 6px; gap: 10px; }
+
+  .row textarea, .row > input, .goal textarea, .question textarea, .idea textarea { flex: 1 1 100%; }
+
+  .num-idx { padding-top: 12px; }
+
+  .handle { display: none; }
+
+  .tier .row { grid-template-columns: minmax(0, 1fr); }
+
+  .tier .row textarea, .tier .row-actions { grid-column: 1; }
+
+  .tier .row textarea { grid-row: 1; }
+
+  .checkline { min-height: var(--tap); }
+
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    width: var(--tap);
+    height: var(--tap);
+    min-height: var(--tap);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+  }
+
+  input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+    background: #0c0c0e;
+  }
+
+  input[type="checkbox"]:checked::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 13px;
+    width: 6px;
+    height: 12px;
+    border: solid #1a140c;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  .labels input, .tags input { width: min(100%, 190px); }
+}
+
+@media (max-width: 860px) {
+  html { scroll-padding-top: 76px; }
+
+  .topbar {
+    padding: 8px 16px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(16px + env(safe-area-inset-right));
+  }
+
+  .topbar strong { flex: 1; min-width: 0; text-align: center; }
+
+  .sidebar {
+    height: 100vh;
+    height: 100dvh;
+    visibility: hidden;
+    overscroll-behavior: contain;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    padding-top: calc(16px + env(safe-area-inset-top));
+    transition: transform 180ms ease, visibility 0s linear 180ms;
+  }
+
+  .sidebar.open { visibility: visible; transition-delay: 0s; }
+
+  .drawer-close { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; }
+
+  .nav { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+  .nav button { padding: 10px 12px; display: flex; align-items: center; font-size: 1rem; }
+
+  .main {
+    padding: 20px 16px 72px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(16px + env(safe-area-inset-right));
+  }
+
+  .page { max-width: 100%; }
+
+  .panel { padding: 14px; }
+
+  .panel-h, .page-sub { flex-wrap: wrap; }
+
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .tiers { grid-template-columns: minmax(0, 1fr); }
+
+  .split, .ledger-row, .freelancer-top, .card-top { grid-template-columns: minmax(0, 1fr); }
+
+  .hire-phases, .district-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .labels, .tags, .gate-actions { gap: 10px; }
+
+  .banner { flex-wrap: wrap; }
+}
+
+@media (min-width: 561px) and (max-width: 860px) {
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .ledger-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .freelancer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .card-top { grid-template-columns: minmax(0, 1fr) minmax(120px, 190px); }
+
+  .hire-phases, .district-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .main { padding-left: 12px; padding-right: 12px; }
+
+  .stats { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 

@@ -1,3 +1,5 @@
+import { seedHousing } from './housingSeed.js';
+
 function item(id, text) {
   return { id, text };
 }
@@ -144,6 +146,14 @@ export function seedHub() {
       status: 'chosen',
       text: 'No formal ESRB/PEGI rating; Steam mature content notice only',
       reason: 'No formal ESRB or PEGI rating. Use Steam\'s Mature Content Description only, for a mature audience.',
+    },
+    {
+      id: 'dec-housing',
+      seq: 17,
+      date: '2026-12-07',
+      status: 'chosen',
+      text: 'Housing structure matches ROB RUN: 5 districts, hex plots, and multiple houses per plot',
+      reason: 'Clay\'s direction. ROB RUN\'s own layers are district > settlement hex > plot, with one base per plot. Clay\'s hex plot matches its settlement hex and its house matches its plot. See District & Housing Structure.',
     },
   ];
 
@@ -470,6 +480,7 @@ export function seedHub() {
       source: 'https://store.steampowered.com/app/4262460/',
       sourceChecked: '2026-12-07',
     },
+    housing: seedHousing(),
     updatedAt: '2026-12-07T18:00:00.000Z',
   };
 }

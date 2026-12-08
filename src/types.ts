@@ -94,6 +94,32 @@ export type Wipes = {
   sourceChecked: string;
 };
 
+export type Confidence = 'official' | 'secondary' | 'conflicting' | 'unverified';
+
+export type HousingFinding = {
+  id: string;
+  topic: string;
+  confidence: Confidence;
+  fact: string;
+  sources: string;
+};
+
+export type HousingDistrict = { id: string; name: string; tier: string; note: string };
+
+export type HousingRule = { id: string; label: string; basis: 'mapped' | 'proposal'; text: string };
+
+export type Housing = {
+  summary: string;
+  robRunStructure: string;
+  findings: HousingFinding[];
+  notInRobRun: IdItem[];
+  clayDistricts: HousingDistrict[];
+  clayRules: HousingRule[];
+  openQuestions: IdItem[];
+  source: string;
+  sourceChecked: string;
+};
+
 export type Decision = {
   id: string;
   date: string;
@@ -136,6 +162,7 @@ export type Hub = {
   decisions: Decision[];
   wipes: Wipes;
   contentPolicy: ContentPolicy;
+  housing: Housing;
   updatedAt: string;
 };
 
@@ -163,7 +190,8 @@ export type Section =
   | 'timeline'
   | 'decisions'
   | 'wipes'
-  | 'contentPolicy';
+  | 'contentPolicy'
+  | 'housing';
 
 export type EditorProps = {
   hub: Hub;

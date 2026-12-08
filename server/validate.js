@@ -26,6 +26,7 @@ export const SECTIONS = [
   'decisions',
   'wipes',
   'contentPolicy',
+  'housing',
 ];
 
 const HUB_KEYS = [
@@ -55,6 +56,7 @@ const HUB_KEYS = [
   'decisions',
   'wipes',
   'contentPolicy',
+  'housing',
 ];
 
 function expect(condition, message) {
@@ -390,6 +392,57 @@ function parseWipes(value) {
   };
 }
 
+const CONFIDENCE = ['official', 'secondary', 'conflicting', 'unverified'];
+
+function parseHousing(value) {
+  requireKeys(value, ['summary', 'robRunStructure', 'findings', 'notInRobRun', 'clayDistricts', 'clayRules', 'openQuestions', 'source', 'sourceChecked'], 'Housing');
+  expect(Array.isArray(value.findings), 'Findings must be a JSON array.');
+  expect(value.findings.length <= 100, 'Too many findings.');
+  expect(Array.isArray(value.clayDistricts), 'Districts must be a JSON array.');
+  expect(value.clayDistricts.length <= 30, 'Too many districts.');
+  expect(Array.isArray(value.clayRules), 'Rules must be a JSON array.');
+  expect(value.clayRules.length <= 100, 'Too many rules.');
+  const findingIds = new Set();
+  const districtIds = new Set();
+  const ruleIds = new Set();
+  return {
+    summary: text(value.summary, 3000, 'Summary'),
+    robRunStructure: text(value.robRunStructure, 4000, 'ROB RUN structure'),
+    findings: value.findings.map((entry) => {
+      expect(isObj(entry), 'Each finding must be an object.');
+      return {
+        id: cleanId(entry.id, findingIds),
+        topic: text(entry.topic ?? '', 200, 'Finding topic'),
+        confidence: oneOf(entry.confidence ?? 'unverified', CONFIDENCE, 'Confidence'),
+        fact: text(entry.fact ?? '', 3000, 'Finding'),
+        sources: text(entry.sources ?? '', 2000, 'Finding sources'),
+      };
+    }),
+    notInRobRun: parseItems(value.notInRobRun, 'Not in ROB RUN'),
+    clayDistricts: value.clayDistricts.map((entry) => {
+      expect(isObj(entry), 'Each district must be an object.');
+      return {
+        id: cleanId(entry.id, districtIds),
+        name: text(entry.name ?? '', 200, 'District name'),
+        tier: text(entry.tier ?? '', 100, 'District tier'),
+        note: text(entry.note ?? '', 1000, 'District note'),
+      };
+    }),
+    clayRules: value.clayRules.map((entry) => {
+      expect(isObj(entry), 'Each rule must be an object.');
+      return {
+        id: cleanId(entry.id, ruleIds),
+        label: text(entry.label ?? '', 200, 'Rule label'),
+        basis: oneOf(entry.basis ?? 'proposal', ['mapped', 'proposal'], 'Rule basis'),
+        text: text(entry.text ?? '', 2000, 'Rule'),
+      };
+    }),
+    openQuestions: parseItems(value.openQuestions, 'Housing questions'),
+    source: text(value.source, 500, 'Source'),
+    sourceChecked: dateOrEmpty(value.sourceChecked ?? '', 'Source checked'),
+  };
+}
+
 function parseContentPolicy(value) {
   requireKeys(value, ['approach', 'included', 'excluded', 'gamblingNote', 'source', 'sourceChecked'], 'Content policy');
   return {
@@ -434,6 +487,7 @@ export function parseHub(body) {
     decisions: parseDecisions(body.decisions),
     wipes: parseWipes(body.wipes),
     contentPolicy: parseContentPolicy(body.contentPolicy),
+    housing: parseHousing(body.housing),
   };
 }
 
@@ -507,6 +561,8 @@ export function applySection(hub, section, body) {
       return { ...hub, wipes: parseWipes(body) };
     case 'contentPolicy':
       return { ...hub, contentPolicy: parseContentPolicy(body) };
+    case 'housing':
+      return { ...hub, housing: parseHousing(body) };
     default:
       throw new HttpError(404, 'Unknown section.');
   }
@@ -562,6 +618,8 @@ export function sectionPayload(hub, section) {
       return hub.wipes;
     case 'contentPolicy':
       return hub.contentPolicy;
+    case 'housing':
+      return hub.housing;
     default:
       return null;
   }

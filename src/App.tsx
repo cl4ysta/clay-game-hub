@@ -6,6 +6,7 @@ import { DesignSheet } from './components/DesignSheet';
 import { Features } from './components/Features';
 import { Gate, Splash } from './components/Gate';
 import { Goals } from './components/Goals';
+import { Housing } from './components/Housing';
 import { Ideas } from './components/Ideas';
 import { Overview } from './components/Overview';
 import { Plans } from './components/Plans';
@@ -96,6 +97,7 @@ function Studio({ open, onLock }: { open: boolean; onLock: () => void }) {
   if (route === 'features') page = <Features {...props} />;
   if (route === 'ideas') page = <Ideas {...props} />;
   if (route === 'goals') page = <Goals {...props} />;
+  if (route === 'housing') page = <Housing {...props} />;
   if (route === 'plans') page = <Plans {...props} />;
   if (route === 'timeline') page = <Timeline {...props} />;
   if (route === 'decisions') page = <Decisions {...props} />;

@@ -130,9 +130,14 @@ describe('district hub API', () => {
     ]);
     assert.equal(hub.timeline.items.at(-1).kind, 'milestone');
     assert.equal(hub.timeline.items.at(-1).title, 'Demo release');
-    assert.equal(hub.decisions.length, 16);
+    assert.equal(hub.decisions.length, 17);
+    assert.equal(hub.decisions.find((decision) => decision.id === 'dec-housing').date, '2026-12-07');
+    assert.equal(hub.housing.clayDistricts.length, 5);
+    assert.ok(hub.housing.findings.length >= 10);
+    assert.ok(hub.housing.findings.every((finding) => /^https?:\/\//.test(finding.sources)));
+    assert.ok(hub.housing.clayRules.some((rule) => rule.basis === 'proposal'));
     assert.equal(hub.decisions.every((decision) => decision.date === '2026-12-07'), true);
-    assert.match(hub.decisions[0].text, /No formal ESRB\/PEGI rating/);
+    assert.match(hub.decisions[0].text, /Housing structure matches ROB RUN/);
     assert.equal(hub.decisions[0].status, 'chosen');
     assert.equal(hub.decisions.find((decision) => decision.text === 'Nudity of any kind').status, 'killed');
     assert.equal(hub.decisions.find((decision) => /roulette-style gambling/.test(decision.text)).status, 'chosen');

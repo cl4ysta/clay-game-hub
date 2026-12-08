@@ -50,6 +50,8 @@ export function sectionPayload(hub: Hub, section: Section): unknown {
       return hub.wipes;
     case 'contentPolicy':
       return hub.contentPolicy;
+    case 'housing':
+      return hub.housing;
   }
 }
 
@@ -133,6 +135,9 @@ export function copySection(target: Hub, source: Hub, section: Section) {
       return;
     case 'contentPolicy':
       target.contentPolicy = source.contentPolicy;
+      return;
+    case 'housing':
+      target.housing = source.housing;
       return;
   }
 }

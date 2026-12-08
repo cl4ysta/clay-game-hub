@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { logout } from '../api';
 
 export const NAV = [
@@ -8,6 +8,7 @@ export const NAV = [
   { group: 'Game', id: 'ideas', label: 'Ideas' },
   { group: 'Game', id: 'goals', label: 'Goals' },
   { group: 'Game', id: 'plans', label: 'Plans' },
+  { group: 'Game', id: 'housing', label: 'District & Housing Structure' },
   { group: 'Production', id: 'timeline', label: 'Timeline' },
   { group: 'Production', id: 'decisions', label: 'Decisions' },
   { group: 'Production', id: 'wipes', label: 'Wipe schedule' },
@@ -53,6 +54,20 @@ export function Shell({
   const groups = [...new Set(NAV.map((item) => item.group))];
   const statusLabel = status === 'saving' ? 'Saving' : status === 'error' ? 'Not saved' : 'Saved';
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen, setMenuOpen]);
+
   async function lock() {
     await logout();
     onLock();
@@ -62,14 +77,15 @@ export function Shell({
     <div className="app">
       <a className="skip" href="#content">Skip to content</a>
       <header className="topbar">
-        <button type="button" className="btn menu-btn" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+        <button type="button" className="btn menu-btn" aria-expanded={menuOpen} aria-controls="sections-drawer" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? 'Close' : 'Menu'}
         </button>
         <strong>{title}</strong>
         <span className={`sync sync-${status}`}><span className="sync-dot" aria-hidden="true" />{statusLabel}</span>
       </header>
       {menuOpen && <button type="button" className="scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
-      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
+      <aside className={`sidebar ${menuOpen ? 'open' : ''}`} id="sections-drawer">
+        <button type="button" className="btn drawer-close" onClick={() => setMenuOpen(false)}>Close menu</button>
         <div className="mark">
           <span className="mark-dot" aria-hidden="true" />
           <div>

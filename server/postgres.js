@@ -1,9 +1,10 @@
+import { seedHousing } from './housingSeed.js';
 import pg from 'pg';
 import { seedHub } from './seed.js';
 import { sortDecisions } from './validate.js';
 
 function present(doc) {
-  return { ...doc, decisions: sortDecisions(doc.decisions || []) };
+  return { ...doc, housing: doc.housing || seedHousing(), decisions: sortDecisions(doc.decisions || []) };
 }
 
 const { Pool } = pg;
