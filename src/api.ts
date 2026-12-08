@@ -29,7 +29,7 @@ export function logout() {
 }
 
 export function session() {
-  return request('/api/session');
+  return request('/api/session') as Promise<{ ok: boolean; open?: boolean }>;
 }
 
 export function getHub() {

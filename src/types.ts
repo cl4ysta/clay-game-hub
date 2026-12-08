@@ -18,6 +18,24 @@ export type Question = { id: string; text: string; resolved: boolean };
 
 export type BudgetItem = { id: string; label: string; amount: number };
 
+export type HireKind = 'hire' | 'ai' | 'later';
+
+export type Freelancer = {
+  id: string;
+  role: string;
+  kind: HireKind;
+  why: string;
+  cost: number;
+  phase: string;
+};
+
+export type HirePhase = {
+  id: string;
+  title: string;
+  detail: string;
+  amount: number | null;
+};
+
 export type Spend = {
   id: string;
   date: string;
@@ -33,6 +51,8 @@ export type Budget = {
   reserveNote: string;
   steamNote: string;
   spends: Spend[];
+  freelancers: Freelancer[];
+  hirePhases: HirePhase[];
 };
 
 export type Workflow = {
@@ -53,6 +73,26 @@ export type Phase = {
 };
 
 export type Timeline = { note: string; items: Phase[] };
+
+export type ContentPolicy = {
+  approach: string;
+  included: IdItem[];
+  excluded: IdItem[];
+  gamblingNote: string;
+  source: string;
+  sourceChecked: string;
+};
+
+export type Wipes = {
+  model: string;
+  openings: string;
+  wiped: string;
+  kept: string;
+  designChoice: string;
+  timers: string;
+  source: string;
+  sourceChecked: string;
+};
 
 export type Decision = {
   id: string;
@@ -94,6 +134,8 @@ export type Hub = {
   plans: IdItem[];
   timeline: Timeline;
   decisions: Decision[];
+  wipes: Wipes;
+  contentPolicy: ContentPolicy;
   updatedAt: string;
 };
 
@@ -116,9 +158,12 @@ export type Section =
   | 'goals'
   | 'plans'
   | 'budget'
+  | 'freelancers'
   | 'workflow'
   | 'timeline'
-  | 'decisions';
+  | 'decisions'
+  | 'wipes'
+  | 'contentPolicy';
 
 export type EditorProps = {
   hub: Hub;

@@ -1,8 +1,14 @@
+databases:
+  - name: district-hub-db
+    plan: free
+    databaseName: district_hub
+    user: district_hub
+
 services:
   - type: web
     name: district-hub
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -11,13 +17,9 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
-      - key: DATA_DIR
-        value: /var/data
-      - key: PORTAL_PASSPHRASE
-        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: district-hub-db
+          property: connectionString
       - key: PORTAL_API_TOKEN
         sync: false
-    disk:
-      name: hub-data
-      mountPath: /var/data
-      sizeGB: 1

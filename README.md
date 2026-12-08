@@ -14,16 +14,17 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and enter `PORTAL_PASSPHRASE`.
+Open http://localhost:5173. With `PORTAL_PASSPHRASE` left blank, the page opens straight into the hub.
 
-Edit `.env` before the first run. The server will not start until both secrets are set.
+Edit `.env` before the first run. The server will not start until `PORTAL_API_TOKEN` is set.
 
 | Variable | Required | What it does |
 | --- | --- | --- |
-| `PORTAL_PASSPHRASE` | yes | Shared passphrase for the website. At least 8 characters. Gates viewing and editing. |
-| `PORTAL_API_TOKEN` | yes | Long random token for the JSON API. At least 16 characters, and different from the passphrase. |
+| `PORTAL_PASSPHRASE` | no | Leave unset or empty and anyone with the URL can view and edit. Set 8+ characters to bring the passphrase screen back. |
+| `PORTAL_API_TOKEN` | yes | Bearer token for the JSON API. At least 16 characters. |
+| `DATABASE_URL` | no | Postgres connection string. When set, the hub does not use a disk. |
 | `PORT` | no | Port for `npm start`. Defaults to `3000`. Hosts usually set this. |
-| `DATA_DIR` | no | Folder for the database file. Defaults to `./data`. On a host, point this at the persistent disk. |
+| `DATA_DIR` | no | SQLite folder, used only when `DATABASE_URL` is unset. Defaults to `./data`. |
 
 Make a token with:
 
@@ -43,47 +44,44 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
 | 4–9. Multiplayer, art, loops, world, tribute, death | Design sheet. |
 | 10. P0 / P1 / P2 / cut | Design sheet, Scope tiers. |
 | 11. Engine, anti-slop, phases | Workflow, Questions, Timeline. |
-| 12. Budget | Budget. Planned lines plus an actual-spend ledger. |
+| 12. Budget | Budget. Planned lines, freelancer estimates, and an actual-spend ledger. |
 | 13. Biggest risks | Questions, under the open questions. |
 | 14. IP note | Design sheet. |
 | 15. Open questions | Questions. Check one off when it is resolved. |
 | Feature tiers and build philosophy | Features. |
-| Fixed decisions | Decisions, newest first. Seeded 2026-12-07. |
+| Fixed decisions | Decisions, newest first. Seeded 2026-12-07. The no-wipe decision is killed. |
+| Wipe schedule | Wipe schedule. ROB RUN's 7-day cycle, marked as an open design choice. |
+| Age rating | Content policy. Steam mature notice, what is in, and what is out. |
 
 Ideas can be tagged and promoted into Need, Love, or Dream. Goals have a status: not started, in progress, or done. Timeline phases follow the build order, and Demo release is the milestone.
 
-The budget total starts at $10,000. Planned lines add up to $6,120, so the reserve starts at $3,880. Left of the total is the whole budget minus every spend. Left of the reserve subtracts only the rows marked **Against: Reserve**.
+The budget total starts at $10,000. Planned lines add up to $6,120, so the reserve starts at $3,880 and is for server hosting and paid playtests. Hired freelancer estimates also total $1,950. If that hired total drifts from the Freelancers planned line, the page warns you. Left of the total is the whole budget minus every spend. Left of the reserve subtracts only the rows marked **Against: Reserve**.
 
 ## Keep the notes
 
-Everything is one SQLite file: `DATA_DIR/hub.sqlite`. The first launch fills it from the seed. Later launches keep your edits. Deleting that file loads the seed again and wipes the edits.
+With `DATABASE_URL` set, the hub lives in Postgres and does not need a disk. Without it, everything is one SQLite file: `DATA_DIR/hub.sqlite`. The first launch of an empty database fills it from the seed. Later launches keep your edits.
 
-Copy the whole data folder when you want a backup. Run a single copy of the server so two machines are not writing two different files.
+Copy the data folder, or dump the Postgres database, when you want a backup. Run a single copy of the server.
 
-Changing `PORTAL_PASSPHRASE` signs everyone out. Old links to the page still ask for the new passphrase.
+Setting `PORTAL_PASSPHRASE` signs the page. Clearing it opens the page to anyone with the URL. The API token is still required for `Authorization: Bearer`.
 
 ## Put it on the internet
 
-This environment cannot sign in to Render, Railway, or Fly, so there is no public URL yet. The app is ready to deploy. The host must keep a disk, or a restart will forget every edit.
+This environment cannot sign in to Render, so there is no public URL yet. `render.yaml` is a free web service plus a free Postgres database. No disk. No passphrase. The health check is `/api/health` and does not wait on the database, so a cold start can answer.
 
 ### Render
 
-The repo includes `render.yaml`. The Starter plan is the cheapest one that can attach a disk. The free instance has no disk, so do not use it for this app.
-
-1. Push this project to a GitHub repository Render can see.
-2. In Render, choose **New** → **Blueprint** and select that repo. Render reads `render.yaml`.
-3. When it asks, set `PORTAL_PASSPHRASE` and `PORTAL_API_TOKEN`.
-4. Deploy. The health check is `/api/health`.
-5. Open the `onrender.com` URL and enter the passphrase.
-
-The disk is mounted at `/var/data`, which is what `DATA_DIR` uses.
+1. Put this project on a GitHub repository Render can clone. The Origin draft is private, so Render cannot clone it until the code is on GitHub.
+2. In Render, choose **New** → **Blueprint** and select that repo.
+3. When it asks, set `PORTAL_API_TOKEN`. Leave `PORTAL_PASSPHRASE` unset.
+4. Deploy. Open the `onrender.com` URL. The hub loads without a passphrase screen.
 
 ### Railway
 
 1. Push the project to GitHub.
 2. Create a project on [railway.com](https://railway.com) and deploy that repo. Railway will run `npm run build` and `npm start` from Node 22.
-3. Add a volume mounted at `/data`.
-4. Set variables: `NODE_ENV=production`, `DATA_DIR=/data`, `PORTAL_PASSPHRASE`, `PORTAL_API_TOKEN`.
+3. Add a Postgres database and set `DATABASE_URL` to its connection string.
+4. Set `NODE_ENV=production` and `PORTAL_API_TOKEN`. Leave `PORTAL_PASSPHRASE` unset.
 5. Open the public URL Railway gives you.
 
 ### Docker, anywhere
@@ -91,10 +89,8 @@ The disk is mounted at `/var/data`, which is what `DATA_DIR` uses.
 ```bash
 docker build -t district-hub .
 docker run --rm -p 3000:3000 \
-  -e PORTAL_PASSPHRASE='your passphrase' \
   -e PORTAL_API_TOKEN='your long token' \
-  -e DATA_DIR=/data \
-  -v hub-data:/data \
+  -e DATABASE_URL='postgres://user:pass@host:5432/district_hub' \
   district-hub
 ```
 
@@ -128,7 +124,7 @@ Wrong passphrase, eight times in ten minutes from the same address, returns `429
 
 `GET /api/hub` returns:
 
-`name`, `workingLabels`, `concept`, `hook`, `pillars`, `features`, `philosophy`, `multiplayer`, `art`, `loops`, `world`, `tribute`, `death`, `scope`, `questions`, `risks`, `ipNote`, `budget`, `workflow`, `ideas`, `goals`, `plans`, `timeline`, `decisions`, `updatedAt`.
+`name`, `workingLabels`, `concept`, `hook`, `pillars`, `features`, `philosophy`, `multiplayer`, `art`, `loops`, `world`, `tribute`, `death`, `scope`, `questions`, `risks`, `ipNote`, `budget`, `workflow`, `ideas`, `goals`, `plans`, `timeline`, `decisions`, `wipes`, `contentPolicy`, `updatedAt`.
 
 `PUT /api/hub` takes that object. `updatedAt` is ignored and set by the server. The safe pattern is: GET, change, PUT the full object back.
 
@@ -149,12 +145,15 @@ Array sections are a JSON array. Object sections are a JSON object. Item `id` va
 | `ip` | `{ "value": "..." }` |
 | `ideas` | `[{ "text": "...", "tags": ["ai"], "promotedTier": null, "createdAt": "2026-12-07" }]` |
 | `goals` | `[{ "text": "...", "status": "not_started" }]` |
-| `budget` | `{ "total": 10000, "items": [{ "label": "AI tools", "amount": 670 }], "reserveNote": "...", "steamNote": "...", "spends": [] }` |
+| `budget` | `{ "total": 10000, "items": [], "reserveNote": "...", "steamNote": "...", "spends": [], "freelancers": [], "hirePhases": [] }` |
+| `freelancers` | `{ "freelancers": [{ "role": "...", "kind": "hire", "why": "...", "cost": 600, "phase": "Phase 1." }], "hirePhases": [{ "title": "Phase 1", "detail": "...", "amount": 600 }] }` |
+| `wipes` | `{ "model": "...", "openings": "...", "wiped": "...", "kept": "...", "designChoice": "...", "timers": "...", "source": "https://...", "sourceChecked": "2026-11-13" }` |
+| `contentPolicy` | `{ "approach": "...", "included": [], "excluded": [], "gamblingNote": "...", "source": "https://store.steampowered.com/app/4262460/", "sourceChecked": "2026-12-07" }` |
 | `workflow` | `{ "aiHandles": [], "clayHandles": [], "antiSlop": [], "buildOrder": [], "note": "..." }` |
 | `timeline` | `{ "note": "...", "items": [{ "title": "...", "detail": "...", "targetDate": "", "status": "not_started", "kind": "phase" }] }` |
 | `decisions` | `[{ "date": "2026-12-07", "text": "...", "status": "chosen", "reason": "...", "seq": 13 }]` |
 
-`promotedTier` is `need`, `love`, `dream`, or `null`. Goal and timeline `status` is `not_started`, `in_progress`, or `done`. Timeline `kind` is `phase` or `milestone`. Decision `status` is `chosen` or `killed`. A spend row is `{ "date", "item", "category", "amount", "against" }` and `against` is `reserve` or `planned`. Dates are `YYYY-MM-DD` or `""`.
+`promotedTier` is `need`, `love`, `dream`, or `null`. A freelancer `kind` is `hire`, `ai`, or `later`. Goal and timeline `status` is `not_started`, `in_progress`, or `done`. Timeline `kind` is `phase` or `milestone`. Decision `status` is `chosen` or `killed`. A spend row is `{ "date", "item", "category", "amount", "against" }` and `against` is `reserve` or `planned`. Dates are `YYYY-MM-DD` or `""`.
 
 Decisions are returned newest first (date, then `seq`).
 

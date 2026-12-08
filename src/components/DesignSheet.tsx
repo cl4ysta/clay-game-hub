@@ -41,7 +41,7 @@ export function DesignSheet(props: EditorProps) {
           <span className="idx">04</span>
           <div>
             <h2>Multiplayer</h2>
-            <p className="lede">Hundreds of players, crews, separate arena instances, no wipes.</p>
+            <p className="lede">Hundreds of players, crews, and separate arena instances.</p>
           </div>
         </header>
         <ItemList

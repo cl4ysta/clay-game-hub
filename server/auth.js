@@ -90,11 +90,13 @@ export function createAuth(passphrase, apiToken) {
       if (safeEqual(token, apiToken)) return next();
       return res.status(401).json({ error: 'Invalid API token.' });
     }
+    if (!passphrase) return next();
     if (validSession(readCookie(req, COOKIE), passphrase)) return next();
     return res.status(401).json({ error: 'Sign in required.' });
   }
 
   function login(req, res) {
+    if (!passphrase) return res.json({ ok: true, open: true });
     const ip = clientIp(req);
     if (tooManyAttempts(ip)) {
       return res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });

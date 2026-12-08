@@ -1,4 +1,4 @@
-import type { Budget } from './types';
+import type { Budget, Freelancer } from './types';
 
 export type FinanceSummary = {
   total: number;
@@ -13,6 +13,10 @@ export type FinanceSummary = {
 
 function round(value: number) {
   return Math.round(value * 100) / 100;
+}
+
+export function hiredEstimate(rows: Pick<Freelancer, 'kind' | 'cost'>[]) {
+  return round(rows.filter((row) => row.kind === 'hire').reduce((sum, row) => sum + row.cost, 0));
 }
 
 export function summarize(budget: Budget): FinanceSummary {

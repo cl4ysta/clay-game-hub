@@ -10,9 +10,11 @@ export const NAV = [
   { group: 'Game', id: 'plans', label: 'Plans' },
   { group: 'Production', id: 'timeline', label: 'Timeline' },
   { group: 'Production', id: 'decisions', label: 'Decisions' },
+  { group: 'Production', id: 'wipes', label: 'Wipe schedule' },
   { group: 'Production', id: 'questions', label: 'Questions' },
   { group: 'Studio', id: 'budget', label: 'Budget' },
   { group: 'Studio', id: 'workflow', label: 'Workflow' },
+  { group: 'Studio', id: 'content', label: 'Content policy' },
 ] as const;
 
 export type RouteId = (typeof NAV)[number]['id'];
@@ -31,6 +33,7 @@ export function Shell({
   onNavigate,
   onRetry,
   onLock,
+  open,
   menuOpen,
   setMenuOpen,
   children,
@@ -42,6 +45,7 @@ export function Shell({
   onNavigate: (id: RouteId) => void;
   onRetry: () => void;
   onLock: () => void;
+  open: boolean;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
   children: ReactNode;
@@ -99,7 +103,7 @@ export function Shell({
           {status === 'error' && (
             <button type="button" className="btn" onClick={onRetry}>Retry save</button>
           )}
-          <button type="button" className="btn" onClick={() => void lock()}>Lock</button>
+          {!open && <button type="button" className="btn" onClick={() => void lock()}>Lock</button>}
         </div>
       </aside>
       <main className="main" id="content">

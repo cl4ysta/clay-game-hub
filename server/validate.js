@@ -20,9 +20,12 @@ export const SECTIONS = [
   'goals',
   'plans',
   'budget',
+  'freelancers',
   'workflow',
   'timeline',
   'decisions',
+  'wipes',
+  'contentPolicy',
 ];
 
 const HUB_KEYS = [
@@ -50,6 +53,8 @@ const HUB_KEYS = [
   'plans',
   'timeline',
   'decisions',
+  'wipes',
+  'contentPolicy',
 ];
 
 function expect(condition, message) {
@@ -239,8 +244,45 @@ function parseGoals(value) {
   });
 }
 
+function moneyOrNull(value, field) {
+  if (value == null || value === '') return null;
+  return money(value, field);
+}
+
+function parseFreelancers(value) {
+  expect(Array.isArray(value), 'Freelancers must be a JSON array.');
+  expect(value.length <= 100, 'Too many freelancer rows.');
+  const seen = new Set();
+  return value.map((entry) => {
+    expect(isObj(entry), 'Each freelancer row must be an object.');
+    return {
+      id: cleanId(entry.id, seen),
+      role: text(entry.role ?? '', 200, 'Role'),
+      kind: oneOf(entry.kind ?? 'hire', ['hire', 'ai', 'later'], 'Freelancer kind'),
+      why: text(entry.why ?? '', 1000, 'Why'),
+      cost: money(entry.cost ?? 0, 'Estimated cost'),
+      phase: text(entry.phase ?? '', 300, 'Phase'),
+    };
+  });
+}
+
+function parseHirePhases(value) {
+  expect(Array.isArray(value), 'Hire phases must be a JSON array.');
+  expect(value.length <= 20, 'Too many hire phases.');
+  const seen = new Set();
+  return value.map((entry) => {
+    expect(isObj(entry), 'Each hire phase must be an object.');
+    return {
+      id: cleanId(entry.id, seen),
+      title: text(entry.title ?? '', 80, 'Phase title'),
+      detail: text(entry.detail ?? '', 500, 'Phase detail'),
+      amount: moneyOrNull(entry.amount, 'Phase amount'),
+    };
+  });
+}
+
 function parseBudget(value) {
-  requireKeys(value, ['total', 'items', 'reserveNote', 'steamNote', 'spends'], 'Budget');
+  requireKeys(value, ['total', 'items', 'reserveNote', 'steamNote', 'spends', 'freelancers', 'hirePhases'], 'Budget');
   expect(Array.isArray(value.items), 'Planned items must be a JSON array.');
   expect(value.items.length <= 100, 'Too many planned items.');
   expect(Array.isArray(value.spends), 'The spend ledger must be a JSON array.');
@@ -259,6 +301,8 @@ function parseBudget(value) {
     }),
     reserveNote: text(value.reserveNote ?? '', 2000, 'Reserve note'),
     steamNote: text(value.steamNote ?? '', 2000, 'Steam note'),
+    freelancers: parseFreelancers(value.freelancers),
+    hirePhases: parseHirePhases(value.hirePhases),
     spends: value.spends.map((entry) => {
       expect(isObj(entry), 'Each spend row must be an object.');
       return {
@@ -332,6 +376,32 @@ function parseDecisions(value) {
   return sortDecisions(parsed);
 }
 
+function parseWipes(value) {
+  requireKeys(value, ['model', 'openings', 'wiped', 'kept', 'designChoice', 'timers', 'source', 'sourceChecked'], 'Wipes');
+  return {
+    model: text(value.model, 2000, 'Wipe model'),
+    openings: text(value.openings, 2000, 'Server openings'),
+    wiped: text(value.wiped, 2000, 'Wiped'),
+    kept: text(value.kept, 2000, 'Kept'),
+    designChoice: text(value.designChoice, 2000, 'Design choice'),
+    timers: text(value.timers, 2000, 'Timers'),
+    source: text(value.source, 500, 'Source'),
+    sourceChecked: dateOrEmpty(value.sourceChecked ?? '', 'Source checked'),
+  };
+}
+
+function parseContentPolicy(value) {
+  requireKeys(value, ['approach', 'included', 'excluded', 'gamblingNote', 'source', 'sourceChecked'], 'Content policy');
+  return {
+    approach: text(value.approach, 2000, 'Approach'),
+    included: parseItems(value.included, 'Included content'),
+    excluded: parseItems(value.excluded, 'Excluded content'),
+    gamblingNote: text(value.gamblingNote, 1000, 'Gambling note'),
+    source: text(value.source, 500, 'Source'),
+    sourceChecked: dateOrEmpty(value.sourceChecked ?? '', 'Source checked'),
+  };
+}
+
 export function parseHub(body) {
   expect(isObj(body), 'The hub must be a JSON object.');
   for (const key of HUB_KEYS) {
@@ -362,6 +432,8 @@ export function parseHub(body) {
     plans: parseItems(body.plans, 'Plans'),
     timeline: parseTimeline(body.timeline),
     decisions: parseDecisions(body.decisions),
+    wipes: parseWipes(body.wipes),
+    contentPolicy: parseContentPolicy(body.contentPolicy),
   };
 }
 
@@ -415,12 +487,26 @@ export function applySection(hub, section, body) {
       return { ...hub, plans: parseItems(body, 'Plans') };
     case 'budget':
       return { ...hub, budget: parseBudget(body) };
+    case 'freelancers':
+      requireKeys(body, ['freelancers', 'hirePhases'], 'Freelancers');
+      return {
+        ...hub,
+        budget: {
+          ...hub.budget,
+          freelancers: parseFreelancers(body.freelancers),
+          hirePhases: parseHirePhases(body.hirePhases),
+        },
+      };
     case 'workflow':
       return { ...hub, workflow: parseWorkflow(body) };
     case 'timeline':
       return { ...hub, timeline: parseTimeline(body) };
     case 'decisions':
       return { ...hub, decisions: parseDecisions(body) };
+    case 'wipes':
+      return { ...hub, wipes: parseWipes(body) };
+    case 'contentPolicy':
+      return { ...hub, contentPolicy: parseContentPolicy(body) };
     default:
       throw new HttpError(404, 'Unknown section.');
   }
@@ -464,12 +550,18 @@ export function sectionPayload(hub, section) {
       return hub.plans;
     case 'budget':
       return hub.budget;
+    case 'freelancers':
+      return { freelancers: hub.budget.freelancers, hirePhases: hub.budget.hirePhases };
     case 'workflow':
       return hub.workflow;
     case 'timeline':
       return hub.timeline;
     case 'decisions':
       return hub.decisions;
+    case 'wipes':
+      return hub.wipes;
+    case 'contentPolicy':
+      return hub.contentPolicy;
     default:
       return null;
   }

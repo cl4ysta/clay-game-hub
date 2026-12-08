@@ -31,19 +31,23 @@ loadEnv();
 
 const passphrase = process.env.PORTAL_PASSPHRASE || '';
 const apiToken = process.env.PORTAL_API_TOKEN || '';
+const databaseUrl = process.env.DATABASE_URL || '';
 
-if (passphrase.length < 8 || apiToken.length < 16) {
-  fail(`The hub needs two secrets before it will start.
+if (apiToken.length < 16) {
+  fail(`The hub needs an API token before it will start.
 
-  PORTAL_PASSPHRASE   a shared passphrase (8+ characters)
   PORTAL_API_TOKEN    a long random token for the API (16+ characters)
 
-Copy .env.example to .env and fill them in, or set them in the host dashboard.
+PORTAL_PASSPHRASE is optional. Leave it unset and anyone with the URL can view and edit.
 Generate a token with:
   node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`);
 }
 
-if (passphrase === apiToken) {
+if (passphrase && passphrase.length < 8) {
+  fail('PORTAL_PASSPHRASE is set but shorter than 8 characters. Unset it for an open hub, or make it longer.');
+}
+
+if (passphrase && passphrase === apiToken) {
   fail('Use a different value for PORTAL_API_TOKEN and PORTAL_PASSPHRASE.');
 }
 
@@ -58,9 +62,13 @@ if (production && !fs.existsSync(path.join(staticDir, 'index.html'))) {
 }
 
 const port = Number(process.env.PORT || 3000);
-const app = createApp({ dataDir, passphrase, apiToken, staticDir });
+const app = createApp({ dataDir, databaseUrl, passphrase, apiToken, staticDir });
 const server = app.listen(port, '0.0.0.0', () => {
+  const access = passphrase ? 'A passphrase is required to view and edit.' : 'No passphrase is set. Anyone with the URL can view and edit.';
+  const saved = databaseUrl ? 'Postgres' : dataDir;
   console.log(`Project hub is running at http://localhost:${port}`);
+  console.log(access);
+  console.log(`Data: ${saved}`);
 });
 
 server.on('error', (error) => {
@@ -70,8 +78,7 @@ server.on('error', (error) => {
 
 function shutdown() {
   server.close(() => {
-    app.locals.store.close();
-    process.exit(0);
+    Promise.resolve(app.locals.store.close()).finally(() => process.exit(0));
   });
 }
 

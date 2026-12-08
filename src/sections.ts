@@ -38,12 +38,18 @@ export function sectionPayload(hub: Hub, section: Section): unknown {
       return hub.plans;
     case 'budget':
       return hub.budget;
+    case 'freelancers':
+      return { freelancers: hub.budget.freelancers, hirePhases: hub.budget.hirePhases };
     case 'workflow':
       return hub.workflow;
     case 'timeline':
       return hub.timeline;
     case 'decisions':
       return hub.decisions;
+    case 'wipes':
+      return hub.wipes;
+    case 'contentPolicy':
+      return hub.contentPolicy;
   }
 }
 
@@ -106,6 +112,13 @@ export function copySection(target: Hub, source: Hub, section: Section) {
     case 'budget':
       target.budget = source.budget;
       return;
+    case 'freelancers':
+      target.budget = {
+        ...target.budget,
+        freelancers: source.budget.freelancers,
+        hirePhases: source.budget.hirePhases,
+      };
+      return;
     case 'workflow':
       target.workflow = source.workflow;
       return;
@@ -114,6 +127,12 @@ export function copySection(target: Hub, source: Hub, section: Section) {
       return;
     case 'decisions':
       target.decisions = source.decisions;
+      return;
+    case 'wipes':
+      target.wipes = source.wipes;
+      return;
+    case 'contentPolicy':
+      target.contentPolicy = source.contentPolicy;
       return;
   }
 }

@@ -107,7 +107,7 @@ describe('district hub API', () => {
     assert.match(hub.features.love.map((item) => item.text).join(' '), /Raid, pillage and capital-assault/);
     assert.match(hub.features.dream.map((item) => item.text).join(' '), /Quarter Quell/);
     assert.equal(hub.philosophy.length, 3);
-    assert.equal(hub.questions.length, 10);
+    assert.equal(hub.questions.length, 11);
     assert.equal(hub.questions.every((question) => question.resolved === false), true);
     assert.match(hub.questions.map((question) => question.text).join(' '), /offline/i);
     assert.match(hub.questions.map((question) => question.text).join(' '), /Godot 4 or Unity/);
@@ -130,10 +130,37 @@ describe('district hub API', () => {
     ]);
     assert.equal(hub.timeline.items.at(-1).kind, 'milestone');
     assert.equal(hub.timeline.items.at(-1).title, 'Demo release');
-    assert.equal(hub.decisions.length, 12);
+    assert.equal(hub.decisions.length, 16);
     assert.equal(hub.decisions.every((decision) => decision.date === '2026-12-07'), true);
-    assert.equal(hub.decisions[0].text, 'Quarter Quell voting moved to the dream tier');
+    assert.match(hub.decisions[0].text, /No formal ESRB\/PEGI rating/);
+    assert.equal(hub.decisions[0].status, 'chosen');
+    assert.equal(hub.decisions.find((decision) => decision.text === 'Nudity of any kind').status, 'killed');
+    assert.equal(hub.decisions.find((decision) => /roulette-style gambling/.test(decision.text)).status, 'chosen');
+    assert.match(hub.contentPolicy.approach, /Mature Content Description only/);
+    assert.equal(hub.contentPolicy.included.length, 4);
+    assert.match(hub.contentPolicy.included.map((item) => item.text).join(' '), /Mild drug references/);
+    assert.match(hub.contentPolicy.excluded.map((item) => item.text).join(' '), /partial nudity/);
+    assert.match(hub.contentPolicy.gamblingNote, /non-purchasable/);
+    assert.equal(JSON.stringify(hub.questions).includes('IARC'), false);
+    assert.equal(JSON.stringify(hub.contentPolicy).includes('recommend excluding'), false);
+    assert.equal(hub.contentPolicy.source, 'https://store.steampowered.com/app/4262460/');
+    assert.equal(hub.contentPolicy.sourceChecked, '2026-12-07');
+    assert.equal(hub.decisions.find((decision) => decision.text === 'No server wipes').status, 'killed');
     assert.equal(hub.decisions.find((decision) => decision.text === 'Vehicles').status, 'killed');
+    assert.match(hub.wipes.model, /7-day/);
+    assert.match(hub.wipes.openings, /8:00 PM ET/);
+    assert.match(hub.wipes.wiped, /meta currency/);
+    assert.match(hub.wipes.designChoice, /Open design choice/);
+    assert.equal(hub.wipes.source, 'https://robrunwiki.org/game/servers-and-wipes/');
+    assert.equal(hub.wipes.sourceChecked, '2026-11-13');
+    assert.match(hub.questions.map((question) => question.text).join(' '), /survives a wipe/);
+    const hired = hub.budget.freelancers.filter((row) => row.kind === 'hire').reduce((sum, row) => sum + row.cost, 0);
+    assert.equal(hub.budget.freelancers.length, 7);
+    assert.equal(hired, 1950);
+    assert.equal(hub.budget.items.find((item) => item.label === 'Freelancers').amount, 1950);
+    assert.equal(hub.budget.hirePhases[0].amount, 600);
+    assert.equal(hub.budget.hirePhases[1].amount, 1350);
+    assert.equal(hub.budget.hirePhases[2].amount, null);
     const planned = hub.budget.items.reduce((sum, item) => sum + item.amount, 0);
     assert.equal(hub.budget.total, 10000);
     assert.equal(planned, 6120);
@@ -243,5 +270,33 @@ describe('district hub API', () => {
     const cleared = cookieFrom(logout);
     const after = await fetch(`${ctx.base}/api/hub`, { headers: { cookie: cleared } });
     assert.equal(after.status, 401);
+  });
+});
+
+describe('open hub', () => {
+  it('skips the passphrase and still requires a valid bearer token', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'district-hub-open-'));
+    const app = createApp({ dataDir: dir, passphrase: '', apiToken: TOKEN, staticDir: null });
+    const server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const base = `http://127.0.0.1:${server.address().port}`;
+    try {
+      const health = await fetch(`${base}/api/health`);
+      assert.equal(health.status, 200);
+      const session = await fetch(`${base}/api/session`);
+      assert.equal(session.status, 200);
+      assert.equal((await session.json()).open, true);
+      const hub = await fetch(`${base}/api/hub`);
+      assert.equal(hub.status, 200);
+      const bad = await fetch(`${base}/api/hub`, { headers: { Authorization: 'Bearer nope-nope-nope' } });
+      assert.equal(bad.status, 401);
+      const good = await fetch(`${base}/api/hub/wipes`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+      assert.equal(good.status, 200);
+      assert.match((await good.json()).model, /7-day/);
+    } finally {
+      await app.locals.store.close();
+      await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

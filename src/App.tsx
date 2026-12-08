@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Budget } from './components/Budget';
+import { ContentPolicy } from './components/ContentPolicy';
 import { Decisions } from './components/Decisions';
 import { DesignSheet } from './components/DesignSheet';
 import { Features } from './components/Features';
@@ -11,18 +12,22 @@ import { Plans } from './components/Plans';
 import { Questions } from './components/Questions';
 import { NAV, Shell, readRoute, type RouteId } from './components/Shell';
 import { Timeline } from './components/Timeline';
+import { Wipes } from './components/Wipes';
 import { Workflow } from './components/Workflow';
 import { session } from './api';
 import { useHub } from './useHub';
 
 export function App() {
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let cancel = false;
     session()
-      .then(() => {
-        if (!cancel) setAuthed(true);
+      .then((result) => {
+        if (cancel) return;
+        setOpen(Boolean(result.open));
+        setAuthed(true);
       })
       .catch(() => {
         if (!cancel) setAuthed(false);
@@ -34,10 +39,10 @@ export function App() {
 
   if (authed === null) return <Splash title="Loading the hub" />;
   if (!authed) return <Gate onUnlock={() => setAuthed(true)} />;
-  return <Studio onLock={() => setAuthed(false)} />;
+  return <Studio open={open} onLock={() => setAuthed(false)} />;
 }
 
-function Studio({ onLock }: { onLock: () => void }) {
+function Studio({ open, onLock }: { open: boolean; onLock: () => void }) {
   const hubState = useHub(onLock);
   const [route, setRoute] = useState<RouteId>(readRoute);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -94,9 +99,11 @@ function Studio({ onLock }: { onLock: () => void }) {
   if (route === 'plans') page = <Plans {...props} />;
   if (route === 'timeline') page = <Timeline {...props} />;
   if (route === 'decisions') page = <Decisions {...props} />;
+  if (route === 'wipes') page = <Wipes {...props} />;
   if (route === 'questions') page = <Questions {...props} />;
   if (route === 'budget') page = <Budget {...props} />;
   if (route === 'workflow') page = <Workflow {...props} />;
+  if (route === 'content') page = <ContentPolicy {...props} />;
 
   return (
     <Shell
@@ -107,6 +114,7 @@ function Studio({ onLock }: { onLock: () => void }) {
       onNavigate={navigate}
       onRetry={hubState.retry}
       onLock={onLock}
+      open={open}
       menuOpen={menuOpen}
       setMenuOpen={setMenuOpen}
     >

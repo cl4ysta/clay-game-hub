@@ -5,12 +5,18 @@ import { HttpError } from './errors.js';
 import { openStore } from './store.js';
 import { SECTIONS, applySection, parseHub, sectionPayload } from './validate.js';
 
-export function createApp({ dataDir, passphrase, apiToken, staticDir = null }) {
-  if (!passphrase || !apiToken) {
-    throw new Error('createApp requires a passphrase and an API token.');
+function wrap(fn) {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
+
+export function createApp({ dataDir, databaseUrl = '', passphrase = '', apiToken, staticDir = null }) {
+  if (!apiToken) {
+    throw new Error('createApp requires an API token.');
   }
 
-  const store = openStore(dataDir);
+  const store = openStore({ dataDir, databaseUrl });
   const auth = createAuth(passphrase, apiToken);
   const app = express();
   app.disable('x-powered-by');
@@ -48,33 +54,33 @@ export function createApp({ dataDir, passphrase, apiToken, staticDir = null }) {
   app.post('/api/session', auth.login);
   app.post('/api/logout', auth.logout);
   app.get('/api/session', auth.requireAuth, (req, res) => {
-    res.json({ ok: true });
+    res.json({ ok: true, open: !passphrase });
   });
 
-  app.get('/api/hub', auth.requireAuth, (req, res) => {
-    res.json(store.read());
-  });
+  app.get('/api/hub', auth.requireAuth, wrap(async (req, res) => {
+    res.json(await store.read());
+  }));
 
-  app.put('/api/hub', auth.requireAuth, (req, res) => {
-    const saved = store.update(() => parseHub(req.body));
+  app.put('/api/hub', auth.requireAuth, wrap(async (req, res) => {
+    const saved = await store.update(() => parseHub(req.body));
     res.json(saved);
-  });
+  }));
 
-  app.get('/api/hub/:section', auth.requireAuth, (req, res) => {
+  app.get('/api/hub/:section', auth.requireAuth, wrap(async (req, res) => {
     if (!SECTIONS.includes(req.params.section)) {
       return res.status(404).json({ error: 'Unknown section.' });
     }
-    const payload = sectionPayload(store.read(), req.params.section);
+    const payload = sectionPayload(await store.read(), req.params.section);
     return res.json(payload);
-  });
+  }));
 
-  app.put('/api/hub/:section', auth.requireAuth, (req, res) => {
+  app.put('/api/hub/:section', auth.requireAuth, wrap(async (req, res) => {
     if (!SECTIONS.includes(req.params.section)) {
       return res.status(404).json({ error: 'Unknown section.' });
     }
-    const saved = store.update((hub) => applySection(hub, req.params.section, req.body));
+    const saved = await store.update((hub) => applySection(hub, req.params.section, req.body));
     return res.json(saved);
-  });
+  }));
 
   app.use('/api', (req, res) => {
     res.status(404).json({ error: 'Not found.' });

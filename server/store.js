@@ -3,12 +3,13 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { seedHub } from './seed.js';
 import { sortDecisions } from './validate.js';
+import { openPostgres } from './postgres.js';
 
-function present(doc) {
+export function present(doc) {
   return { ...doc, decisions: sortDecisions(doc.decisions || []) };
 }
 
-export function openStore(dataDir) {
+function openSqlite(dataDir) {
   fs.mkdirSync(dataDir, { recursive: true });
   const db = new DatabaseSync(path.join(dataDir, 'hub.sqlite'));
   db.exec('PRAGMA journal_mode = WAL;');
@@ -38,18 +39,22 @@ export function openStore(dataDir) {
     return next;
   }
 
-  function update(mutator) {
-    return write(mutator(read()));
-  }
+  return {
+    read: async () => read(),
+    write: async (doc) => write(doc),
+    update: async (mutator) => write(mutator(read())),
+    close: async () => {
+      try {
+        db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+      } catch {
+        // The file is still consistent if the checkpoint cannot run.
+      }
+      db.close();
+    },
+  };
+}
 
-  function close() {
-    try {
-      db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
-    } catch {
-      // The file is still consistent if the checkpoint cannot run.
-    }
-    db.close();
-  }
-
-  return { read, write, update, close };
+export function openStore({ dataDir, databaseUrl }) {
+  if (databaseUrl) return openPostgres(databaseUrl);
+  return openSqlite(dataDir);
 }
