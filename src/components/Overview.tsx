@@ -57,6 +57,53 @@ export function Overview({ hub, edit, hold, release, onJump }: EditorProps) {
       </div>
       <p className="live-note">Edits save to the shared hub and show up for everyone within a few seconds. Click a line of text to change it.</p>
 
+
+      {hub.nameShortlist?.items?.length ? (
+        <section className="panel" {...sectionFocus('name', hold, release)}>
+          <header className="panel-h">
+            <div>
+              <h2>Name shortlist</h2>
+              <p className="lede">
+                {hub.nameShortlist.drafted ? `Drafted ${prettyDate(hub.nameShortlist.drafted)}. ` : ''}
+                {hub.nameShortlist.status || 'Final pick pending Clay'}
+              </p>
+            </div>
+          </header>
+          {hub.nameShortlist.note ? <p className="muted shortlist-note">{hub.nameShortlist.note}</p> : null}
+          <ol className="shortlist">
+            {hub.nameShortlist.items.map((item, index) => (
+              <li className="shortlist-card" key={item.id}>
+                <p className="shortlist-title">
+                  <span className="num-idx">{index + 1}</span>
+                  {item.title}
+                </p>
+                <p>{item.rationale}</p>
+                <p className="muted"><span className="shortlist-label">Conflict check.</span> {item.conflict}</p>
+              </li>
+            ))}
+          </ol>
+          {hub.nameShortlist.termRenames?.length ? (
+            <>
+              <h3>Proposed term renames</h3>
+              <p className="lede">Proposals only. These replace ROB RUN settlement, plot, and deed language with district-themed words.</p>
+              <ul className="rename-list">
+                {hub.nameShortlist.termRenames.map((item) => (
+                  <li key={item.id}>
+                    <p className="shortlist-title">
+                      <span className="muted">{item.from}</span>
+                      <span aria-hidden="true"> → </span>
+                      {item.to}
+                    </p>
+                    <p className="muted">{item.note}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </section>
+      ) : null}
+
+
       <div className="stats">
         <article className={`stat ${finance.leftTotal < 0 ? 'warn' : ''}`}>
           <span>Left of total</span>

@@ -178,6 +178,28 @@ export type Roadmap = {
   sourceChecked: string;
 };
 
+export type NameShortlistItem = {
+  id: string;
+  title: string;
+  rationale: string;
+  conflict: string;
+};
+
+export type TermRename = {
+  id: string;
+  from: string;
+  to: string;
+  note: string;
+};
+
+export type NameShortlist = {
+  drafted: string;
+  status: string;
+  note: string;
+  items: NameShortlistItem[];
+  termRenames: TermRename[];
+};
+
 export type Decision = {
   id: string;
   date: string;
@@ -196,6 +218,7 @@ export type Loops = { moment: string; session: string; cycle: string };
 export type Hub = {
   name: string;
   workingLabels: string[];
+  nameShortlist: NameShortlist;
   concept: string;
   hook: string;
   pillars: IdItem[];

@@ -94,6 +94,9 @@ describe('district hub API', () => {
     const hub = await response.json();
     assert.equal(hub.name, 'TBA');
     assert.deepEqual(hub.workingLabels, ['Reaping Run', 'District Holdout']);
+    assert.equal(hub.nameShortlist.items.length, 8);
+    assert.equal(hub.nameShortlist.items[0].title, 'The Iron Levy');
+    assert.equal(hub.nameShortlist.termRenames.length, 3);
     assert.match(hub.concept, /ROB RUN/);
     assert.match(hub.concept, /rentable templated settlements/i);
     assert.match(hub.concept, /spectator/i);
@@ -201,6 +204,31 @@ describe('district hub API', () => {
     const afterName = await renamed.json();
     assert.equal(afterName.name, 'Night Market');
     assert.deepEqual(afterName.workingLabels, ['Reaping Run']);
+    assert.equal(afterName.nameShortlist.items.length, 8, 'omitting shortlist on PUT must keep the existing shortlist');
+    const named = await fetch(`${ctx.base}/api/hub/name`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+    const nameSection = await named.json();
+    assert.equal(nameSection.value, 'Night Market');
+    assert.equal(nameSection.shortlist.items.length, 8);
+    const shortlisted = await fetch(`${ctx.base}/api/hub/name`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({
+        value: 'Night Market',
+        workingLabels: ['Reaping Run'],
+        shortlist: {
+          drafted: '2026-12-07',
+          status: 'Final pick pending Clay',
+          note: 'Test note',
+          items: [{ id: 'ns-test', title: 'Test Name', rationale: 'A rationale.', conflict: 'No clash found.' }],
+          termRenames: [{ id: 'tr-test', from: 'plot', to: 'hex', note: 'Proposal only.' }],
+        },
+      }),
+    });
+    assert.equal(shortlisted.status, 200);
+    const afterShortlist = await shortlisted.json();
+    assert.equal(afterShortlist.nameShortlist.items.length, 1);
+    assert.equal(afterShortlist.nameShortlist.items[0].title, 'Test Name');
+    // restore the seeded shortlist shape is not required for later assertions
 
     const featuresResponse = await fetch(`${ctx.base}/api/hub/features`, {
       headers: { Authorization: `Bearer ${TOKEN}` },

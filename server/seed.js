@@ -1,5 +1,6 @@
 import { seedHousing } from './housingSeed.js';
 import { seedRoadmap } from './roadmapSeed.js';
+import { seedNameShortlist } from './nameShortlist.js';
 
 function item(id, text) {
   return { id, text };
@@ -185,6 +186,7 @@ export function seedHub() {
   return {
     name: 'TBA',
     workingLabels: ['Reaping Run', 'District Holdout'],
+    nameShortlist: seedNameShortlist(),
     concept: 'A persistent district MMO in the style of ROB RUN, with a Hunger Games arena mode. Players hold rentable templated settlements. Tribute selection is a lottery with a volunteer option, and a later election can send someone into a separate arena instance. Spectators watch live matches from the districts. Sponsors are a future system. Raid, pillage and capital-assault loops sit outside the arena. Dark, cel-shaded Sly Cooper aesthetic. Demo first.',
     hook: 'Players hold districts together on a shared server. Tributes are drawn for the arena. A win makes the district rich, and a death resets that character.',
     pillars: [

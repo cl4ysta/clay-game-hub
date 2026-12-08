@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { HttpError } from './errors.js';
 import { seedRoadmap } from './roadmapSeed.js';
+import { emptyNameShortlist, seedNameShortlist } from './nameShortlist.js';
 
 export const SECTIONS = [
   'name',
@@ -158,6 +159,42 @@ function parseName(value) {
   const name = text(typeof value === 'string' ? value : '', 80, 'Name');
   return name || 'TBA';
 }
+
+function parseNameShortlist(value) {
+  if (value == null) return emptyNameShortlist();
+  const src = Array.isArray(value) ? { items: value } : value;
+  expect(isObj(src), 'Name shortlist must be a JSON object or array.');
+  expect(Array.isArray(src.items ?? []), 'Name shortlist items must be a JSON array.');
+  expect((src.items ?? []).length <= 16, 'Too many name shortlist items.');
+  expect(Array.isArray(src.termRenames ?? []), 'Term renames must be a JSON array.');
+  expect((src.termRenames ?? []).length <= 16, 'Too many term renames.');
+  const itemIds = new Set();
+  const renameIds = new Set();
+  return {
+    drafted: dateOrEmpty(src.drafted ?? '', 'Shortlist drafted'),
+    status: text(src.status ?? '', 200, 'Shortlist status'),
+    note: text(src.note ?? '', 1500, 'Shortlist note'),
+    items: (src.items ?? []).map((entry) => {
+      expect(isObj(entry), 'Each shortlist item must be an object.');
+      return {
+        id: cleanId(entry.id, itemIds),
+        title: requiredText(entry.title ?? '', 80, 'Shortlist title'),
+        rationale: text(entry.rationale ?? '', 500, 'Shortlist rationale'),
+        conflict: text(entry.conflict ?? '', 1200, 'Shortlist conflict'),
+      };
+    }),
+    termRenames: (src.termRenames ?? []).map((entry) => {
+      expect(isObj(entry), 'Each term rename must be an object.');
+      return {
+        id: cleanId(entry.id, renameIds),
+        from: requiredText(entry.from ?? '', 80, 'Rename from'),
+        to: requiredText(entry.to ?? '', 80, 'Rename to'),
+        note: text(entry.note ?? '', 500, 'Rename note'),
+      };
+    }),
+  };
+}
+
 
 function parsePillars(value) {
   return parseItems(value, 'Pillars', { textMax: 300 });
@@ -556,6 +593,7 @@ export function parseHub(body) {
   return {
     name: parseName(body.name),
     workingLabels: parseLabels(body.workingLabels),
+    nameShortlist: body.nameShortlist === undefined ? seedNameShortlist() : parseNameShortlist(body.nameShortlist),
     concept: text(body.concept, 4000, 'Concept'),
     hook: text(body.hook, 2000, 'Hook'),
     pillars: parsePillars(body.pillars),
@@ -593,7 +631,12 @@ export function applySection(hub, section, body) {
   switch (section) {
     case 'name':
       requireKeys(body, ['value', 'workingLabels'], 'Name');
-      return { ...hub, name: parseName(body.value), workingLabels: parseLabels(body.workingLabels) };
+      return {
+        ...hub,
+        name: parseName(body.value),
+        workingLabels: parseLabels(body.workingLabels),
+        nameShortlist: body.shortlist === undefined ? (hub.nameShortlist || seedNameShortlist()) : parseNameShortlist(body.shortlist),
+      };
     case 'concept':
       requireKeys(body, ['value', 'hook', 'pillars'], 'Concept');
       return {
@@ -667,7 +710,7 @@ export function applySection(hub, section, body) {
 export function sectionPayload(hub, section) {
   switch (section) {
     case 'name':
-      return { value: hub.name, workingLabels: hub.workingLabels };
+      return { value: hub.name, workingLabels: hub.workingLabels, shortlist: hub.nameShortlist || seedNameShortlist() };
     case 'concept':
       return { value: hub.concept, hook: hub.hook, pillars: hub.pillars };
     case 'features':

@@ -719,6 +719,64 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
 
 .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
+
+.shortlist-note { margin: 0 0 12px; max-width: 72ch; }
+
+.shortlist {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shortlist-card,
+.rename-list > li {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.shortlist-card p,
+.rename-list > li p { margin: 0 0 6px; }
+
+.shortlist-card p:last-child,
+.rename-list > li p:last-child { margin-bottom: 0; }
+
+.shortlist-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.shortlist-title .num-idx {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.shortlist-label {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rename-list {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* ---- Mobile and tablet ---- */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
@@ -746,6 +804,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .texty, .sources a { display: inline-flex; align-items: center; margin-top: 0; min-height: var(--tap); }
 
   .inline { min-height: var(--tap); padding: 10px 10px; }
+
+  .shortlist-card,
+  .rename-list > li { padding: 14px; }
+
+  .shortlist-title { font-size: 1.12rem; line-height: 1.25; }
 
   .row-actions { gap: 8px; width: 100%; }
 

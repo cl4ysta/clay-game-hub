@@ -3,7 +3,7 @@ import type { Hub, Section } from './types';
 export function sectionPayload(hub: Hub, section: Section): unknown {
   switch (section) {
     case 'name':
-      return { value: hub.name, workingLabels: hub.workingLabels };
+      return { value: hub.name, workingLabels: hub.workingLabels, shortlist: hub.nameShortlist };
     case 'concept':
       return { value: hub.concept, hook: hub.hook, pillars: hub.pillars };
     case 'features':
@@ -62,6 +62,7 @@ export function copySection(target: Hub, source: Hub, section: Section) {
     case 'name':
       target.name = source.name;
       target.workingLabels = source.workingLabels;
+      target.nameShortlist = source.nameShortlist;
       return;
     case 'concept':
       target.concept = source.concept;
