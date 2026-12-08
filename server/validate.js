@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { HttpError } from './errors.js';
 import { seedRoadmap } from './roadmapSeed.js';
+import { seedRobrunLoop } from './robrunLoopSeed.js';
 import { emptyNameShortlist, seedNameShortlist } from './nameShortlist.js';
 
 export const SECTIONS = [
@@ -30,6 +31,7 @@ export const SECTIONS = [
   'contentPolicy',
   'housing',
   'roadmap',
+  'robrunLoop',
 ];
 
 const HUB_KEYS = [
@@ -483,6 +485,36 @@ function parseHousing(value) {
   };
 }
 
+function parseRobrunLoop(value) {
+  requireKeys(value, ['summary', 'howToRead', 'steps', 'gaps', 'clayContext', 'source', 'sourceChecked'], 'ROB RUN loop');
+  expect(Array.isArray(value.steps), 'Steps must be a JSON array.');
+  expect(value.steps.length <= 100, 'Too many steps.');
+  const seen = new Set();
+  return {
+    summary: text(value.summary, 3000, 'Summary'),
+    howToRead: text(value.howToRead, 3000, 'How to read'),
+    steps: value.steps.map((entry, index) => {
+      expect(isObj(entry), 'Each step must be an object.');
+      return {
+        id: cleanId(entry.id, seen),
+        order: index + 1,
+        title: text(entry.title ?? '', 300, 'Step title'),
+        confidence: oneOf(entry.confidence ?? 'unverified', ['official', 'secondary', 'conflicting', 'unverified'], 'Confidence'),
+        status: oneOf(entry.status ?? 'undecided', ['adapt', 'replace', 'undecided'], 'Status'),
+        basis: oneOf(entry.basis ?? 'none', ['recorded', 'brief', 'proposal', 'none'], 'Basis'),
+        description: text(entry.description ?? '', 4000, 'Step description'),
+        sources: text(entry.sources ?? '', 3000, 'Step sources'),
+        clayNote: text(entry.clayNote ?? '', 2000, 'Clay note'),
+        housingRef: text(entry.housingRef ?? '', 100, 'Housing reference'),
+      };
+    }),
+    gaps: parseItems(value.gaps, 'Loop gaps', { textMax: 1000 }),
+    clayContext: parseItems(value.clayContext, 'Loop context', { textMax: 1500 }),
+    source: text(value.source, 500, 'Source'),
+    sourceChecked: dateOrEmpty(value.sourceChecked ?? '', 'Source checked'),
+  };
+}
+
 function parseContentPolicy(value) {
   requireKeys(value, ['approach', 'included', 'excluded', 'gamblingNote', 'source', 'sourceChecked'], 'Content policy');
   return {
@@ -621,6 +653,7 @@ export function parseHub(body) {
     contentPolicy: parseContentPolicy(body.contentPolicy),
     housing: parseHousing(body.housing),
     roadmap: body.roadmap === undefined ? seedRoadmap() : parseRoadmap(body.roadmap),
+    robrunLoop: body.robrunLoop === undefined ? seedRobrunLoop() : parseRobrunLoop(body.robrunLoop),
   };
 }
 
@@ -703,6 +736,8 @@ export function applySection(hub, section, body) {
       return { ...hub, housing: parseHousing(body) };
     case 'roadmap':
       return { ...hub, roadmap: parseRoadmap(body) };
+    case 'robrunLoop':
+      return { ...hub, robrunLoop: parseRobrunLoop(body) };
     default:
       throw new HttpError(404, 'Unknown section.');
   }
@@ -762,6 +797,8 @@ export function sectionPayload(hub, section) {
       return hub.housing;
     case 'roadmap':
       return hub.roadmap;
+    case 'robrunLoop':
+      return hub.robrunLoop;
     default:
       return null;
   }

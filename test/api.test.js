@@ -139,7 +139,13 @@ describe('district hub API', () => {
     ]);
     assert.equal(hub.timeline.items.at(-1).kind, 'milestone');
     assert.equal(hub.timeline.items.at(-1).title, 'Demo release');
-    assert.equal(hub.decisions.length, 22);
+    assert.equal(hub.decisions.length, 23);
+    assert.equal(hub.decisions.find((decision) => decision.id === 'dec-robrun-loop').date, '2026-12-07');
+    assert.equal(hub.robrunLoop.steps.length, 26);
+    assert.ok(hub.robrunLoop.steps.every((step) => /^https?:\/\//.test(step.sources) && step.description.length > 20));
+    assert.deepEqual([...new Set(hub.robrunLoop.steps.map((step) => step.status))].sort(), ['adapt', 'replace', 'undecided']);
+    assert.ok(hub.robrunLoop.steps.filter((step) => step.basis === 'recorded').every((step) => step.status !== 'undecided'));
+    assert.ok(hub.robrunLoop.gaps.length >= 5);
     assert.equal(hub.decisions.find((decision) => decision.id === 'dec-housing').date, '2026-12-07');
     assert.equal(hub.housing.clayDistricts.length, 5);
     assert.ok(hub.housing.findings.length >= 10);
@@ -150,7 +156,7 @@ describe('district hub API', () => {
     assert.equal(hub.roadmap.phases.reduce((sum, phase) => sum + phase.spend.total, 0), 4890);
     assert.ok(hub.roadmap.research.every((row) => /^https:\/\//.test(row.url)));
     assert.equal(hub.decisions.every((decision) => decision.date === '2026-12-07'), true);
-    assert.match(hub.decisions[0].text, /Working title locked: Black Draw/);
+    assert.match(hub.decisions[0].text, /ROB RUN full loop documented/);
     assert.equal(hub.decisions[0].status, 'chosen');
     assert.ok(hub.decisions.some((decision) => decision.id === 'dec-freelance-polish'));
     assert.ok(hub.decisions.some((decision) => decision.id === 'dec-pace'));

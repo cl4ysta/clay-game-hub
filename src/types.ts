@@ -201,6 +201,33 @@ export type NameShortlist = {
   termRenames: TermRename[];
 };
 
+export type LoopStatus = 'adapt' | 'replace' | 'undecided';
+
+export type LoopBasis = 'recorded' | 'brief' | 'proposal' | 'none';
+
+export type LoopStep = {
+  id: string;
+  order: number;
+  title: string;
+  confidence: Confidence;
+  status: LoopStatus;
+  basis: LoopBasis;
+  description: string;
+  sources: string;
+  clayNote: string;
+  housingRef: string;
+};
+
+export type RobrunLoop = {
+  summary: string;
+  howToRead: string;
+  steps: LoopStep[];
+  gaps: IdItem[];
+  clayContext: IdItem[];
+  source: string;
+  sourceChecked: string;
+};
+
 export type Decision = {
   id: string;
   date: string;
@@ -246,6 +273,7 @@ export type Hub = {
   contentPolicy: ContentPolicy;
   housing: Housing;
   roadmap: Roadmap;
+  robrunLoop: RobrunLoop;
   updatedAt: string;
 };
 
@@ -275,7 +303,8 @@ export type Section =
   | 'wipes'
   | 'contentPolicy'
   | 'housing'
-  | 'roadmap';
+  | 'roadmap'
+  | 'robrunLoop';
 
 export type EditorProps = {
   hub: Hub;

@@ -1,5 +1,6 @@
 import { seedHousing } from './housingSeed.js';
 import { seedRoadmap } from './roadmapSeed.js';
+import { seedRobrunLoop } from './robrunLoopSeed.js';
 import { seedNameShortlist } from './nameShortlist.js';
 
 function item(id, text) {
@@ -196,6 +197,14 @@ export function seedHub() {
       status: 'chosen',
       text: 'Working title locked: Black Draw (subject to change)',
       reason: 'Clay picked Black Draw as the working title. The shortlist entry was “The Black Draw.” It is a working title and is subject to change.',
+    },
+    {
+      id: 'dec-robrun-loop',
+      seq: 23,
+      date: '2026-12-07',
+      status: 'chosen',
+      text: 'ROB RUN full loop documented; adapt/replace flags recorded',
+      reason: 'The whole ROB RUN player journey is written up in the ROB RUN Gameplay Loop section, with sources and a confidence level on every step. Each step is flagged adapt, replace or not yet decided against the decisions already recorded here.',
     },
   ];
 
@@ -525,6 +534,7 @@ export function seedHub() {
     },
     housing: seedHousing(),
     roadmap: seedRoadmap(),
+    robrunLoop: seedRobrunLoop(),
     updatedAt: '2026-12-07T18:00:00.000Z',
   };
 }

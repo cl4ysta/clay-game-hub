@@ -11,6 +11,7 @@ import { Ideas } from './components/Ideas';
 import { Overview } from './components/Overview';
 import { Plans } from './components/Plans';
 import { Questions } from './components/Questions';
+import { RobrunLoop } from './components/RobrunLoop';
 import { Roadmap } from './components/Roadmap';
 import { NAV, Shell, readRoute, type RouteId } from './components/Shell';
 import { Timeline } from './components/Timeline';
@@ -100,6 +101,7 @@ function Studio({ open, onLock }: { open: boolean; onLock: () => void }) {
   if (route === 'goals') page = <Goals {...props} />;
   if (route === 'housing') page = <Housing {...props} />;
   if (route === 'plans') page = <Plans {...props} />;
+  if (route === 'robrunloop') page = <RobrunLoop {...props} />;
   if (route === 'roadmap') page = <Roadmap {...props} />;
   if (route === 'timeline') page = <Timeline {...props} />;
   if (route === 'decisions') page = <Decisions {...props} />;

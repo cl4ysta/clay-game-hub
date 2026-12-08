@@ -1,3 +1,4 @@
+import { seedRobrunLoop } from './robrunLoopSeed.js';
 import { seedHousing } from './housingSeed.js';
 import { seedRoadmap } from './roadmapSeed.js';
 import { seedNameShortlist } from './nameShortlist.js';
@@ -9,7 +10,7 @@ import { sortDecisions } from './validate.js';
 import { openPostgres } from './postgres.js';
 
 export function present(doc) {
-  return { ...doc, housing: doc.housing || seedHousing(), roadmap: doc.roadmap || seedRoadmap(), nameShortlist: doc.nameShortlist || seedNameShortlist(), decisions: sortDecisions(doc.decisions || []) };
+  return { ...doc, housing: doc.housing || seedHousing(), roadmap: doc.roadmap || seedRoadmap(), robrunLoop: doc.robrunLoop || seedRobrunLoop(), nameShortlist: doc.nameShortlist || seedNameShortlist(), decisions: sortDecisions(doc.decisions || []) };
 }
 
 function openSqlite(dataDir) {
