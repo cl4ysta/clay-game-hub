@@ -903,3 +903,28 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     transition: none !important;
   }
 }
+
+/* Roadmap section. Single column by default, so it works on a phone first. */
+.rm .rm-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: flex-start; }
+.rm .rm-title { min-width: 0; flex: 1 1 220px; }
+.rm .rm-title h3 { margin: 2px 0 0; color: var(--text); font-size: 1rem; letter-spacing: -0.01em; text-transform: none; font-weight: 600; }
+.rm .rm-top select { flex: 0 1 160px; min-width: 0; }
+.rm .rm-phase[data-status="done"], .rm .rm-week[data-status="done"] { border-left-color: #8fbf9f; }
+.rm .rm-phase[data-status="in_progress"], .rm .rm-week[data-status="in_progress"] { border-left-color: var(--accent); }
+.rm .rm-more { margin-top: 8px; }
+.rm .rm-more summary { cursor: pointer; color: var(--accent); padding: 8px 0; min-height: 44px; display: flex; align-items: center; }
+.rm .rm-spend-list { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.rm .rm-spend-list > div { display: flex; justify-content: space-between; gap: 12px; }
+.rm .rm-spend-list dt { color: var(--muted); }
+.rm .rm-spend-list dd { margin: 0; font-variant-numeric: tabular-nums; }
+.rm .rm-bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.rm .rm-bar-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rm .rm-bar-top strong { font-variant-numeric: tabular-nums; }
+.rm .rm-table { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.rm .rm-trow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rm .rm-trow strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rm .rm-tname { min-width: 0; overflow-wrap: anywhere; }
+.rm .rm-ttotal { color: var(--accent); }
+.rm .rm-research h3 { margin: 0 0 4px; color: var(--text); text-transform: none; letter-spacing: -0.01em; font-size: 0.98rem; }
+.rm .rm-research p { margin: 4px 0; overflow-wrap: anywhere; }
+.rm .rm-cost { color: var(--muted); }

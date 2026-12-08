@@ -9,6 +9,7 @@ export const NAV = [
   { group: 'Game', id: 'goals', label: 'Goals' },
   { group: 'Game', id: 'plans', label: 'Plans' },
   { group: 'Game', id: 'housing', label: 'District & Housing Structure' },
+  { group: 'Production', id: 'roadmap', label: 'Roadmap' },
   { group: 'Production', id: 'timeline', label: 'Timeline' },
   { group: 'Production', id: 'decisions', label: 'Decisions' },
   { group: 'Production', id: 'wipes', label: 'Wipe schedule' },

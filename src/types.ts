@@ -120,6 +120,64 @@ export type Housing = {
   sourceChecked: string;
 };
 
+export type RoadmapStatus = 'not_started' | 'in_progress' | 'done';
+
+export type RoadmapSpend = {
+  ai: number;
+  assets: number;
+  freelance: number;
+  steamMarketing: number;
+  hostingTests: number;
+  total: number;
+};
+
+export type RoadmapPhase = {
+  id: string;
+  name: string;
+  weeks: string;
+  startWeek: number;
+  endWeek: number;
+  start: string;
+  end: string;
+  status: RoadmapStatus;
+  goal: string;
+  deliverables: IdItem[];
+  exit: IdItem[];
+  tools: IdItem[];
+  spend: RoadmapSpend;
+  spendNote: string;
+};
+
+export type RoadmapWeek = {
+  id: string;
+  week: number;
+  start: string;
+  phase: string;
+  focus: string;
+  clay: string;
+  status: RoadmapStatus;
+};
+
+export type RoadmapResearch = { id: string; topic: string; finding: string; cost: string; url: string };
+
+export type Roadmap = {
+  summary: string;
+  engineVerdict: string;
+  firstPhaseId: string;
+  firstPhaseFocus: string;
+  startDate: string;
+  demoLockDate: string;
+  pacing: string;
+  phases: RoadmapPhase[];
+  weekly: RoadmapWeek[];
+  workflow: IdItem[];
+  risks: IdItem[];
+  cuts: IdItem[];
+  research: RoadmapResearch[];
+  notVerified: IdItem[];
+  sourceChecked: string;
+};
+
 export type Decision = {
   id: string;
   date: string;
@@ -163,6 +221,7 @@ export type Hub = {
   wipes: Wipes;
   contentPolicy: ContentPolicy;
   housing: Housing;
+  roadmap: Roadmap;
   updatedAt: string;
 };
 
@@ -191,7 +250,8 @@ export type Section =
   | 'decisions'
   | 'wipes'
   | 'contentPolicy'
-  | 'housing';
+  | 'housing'
+  | 'roadmap';
 
 export type EditorProps = {
   hub: Hub;

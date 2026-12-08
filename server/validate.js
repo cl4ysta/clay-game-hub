@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { HttpError } from './errors.js';
+import { seedRoadmap } from './roadmapSeed.js';
 
 export const SECTIONS = [
   'name',
@@ -27,6 +28,7 @@ export const SECTIONS = [
   'wipes',
   'contentPolicy',
   'housing',
+  'roadmap',
 ];
 
 const HUB_KEYS = [
@@ -455,6 +457,97 @@ function parseContentPolicy(value) {
   };
 }
 
+function intIn(value, min, max, field) {
+  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  expect(typeof number === 'number' && Number.isInteger(number) && number >= min && number <= max, `${field} must be a whole number from ${min} to ${max}.`);
+  return number;
+}
+
+const ROADMAP_STATUS = ['not_started', 'in_progress', 'done'];
+
+function parseRoadmap(value) {
+  requireKeys(
+    value,
+    ['summary', 'engineVerdict', 'firstPhaseId', 'firstPhaseFocus', 'startDate', 'demoLockDate', 'pacing', 'phases', 'weekly', 'workflow', 'risks', 'cuts', 'research', 'notVerified', 'sourceChecked'],
+    'Roadmap',
+  );
+  expect(Array.isArray(value.phases), 'Phases must be a JSON array.');
+  expect(value.phases.length >= 1 && value.phases.length <= 40, 'Phases must have 1 to 40 rows.');
+  expect(Array.isArray(value.weekly), 'Weekly plan must be a JSON array.');
+  expect(value.weekly.length <= 120, 'Too many weekly rows.');
+  expect(Array.isArray(value.research), 'Research must be a JSON array.');
+  expect(value.research.length <= 100, 'Too many research rows.');
+  const phaseIds = new Set();
+  const weekIds = new Set();
+  const researchIds = new Set();
+  const phases = value.phases.map((entry) => {
+    expect(isObj(entry), 'Each phase must be an object.');
+    const spend = isObj(entry.spend) ? entry.spend : {};
+    const parts = {
+      ai: money(spend.ai ?? 0, 'AI spend'),
+      assets: money(spend.assets ?? 0, 'Asset spend'),
+      freelance: money(spend.freelance ?? 0, 'Freelance spend'),
+      steamMarketing: money(spend.steamMarketing ?? 0, 'Steam and marketing spend'),
+      hostingTests: money(spend.hostingTests ?? 0, 'Hosting and playtest spend'),
+    };
+    return {
+      id: cleanId(entry.id, phaseIds),
+      name: text(entry.name ?? '', 200, 'Phase name'),
+      weeks: text(entry.weeks ?? '', 40, 'Phase weeks'),
+      startWeek: intIn(entry.startWeek ?? 1, 1, 520, 'Start week'),
+      endWeek: intIn(entry.endWeek ?? 1, 1, 520, 'End week'),
+      start: dateOrEmpty(entry.start ?? '', 'Phase start'),
+      end: dateOrEmpty(entry.end ?? '', 'Phase end'),
+      status: oneOf(entry.status ?? 'not_started', ROADMAP_STATUS, 'Phase status'),
+      goal: text(entry.goal ?? '', 1500, 'Phase goal'),
+      deliverables: parseItems(entry.deliverables ?? [], 'Deliverables', { max: 40, textMax: 600 }),
+      exit: parseItems(entry.exit ?? [], 'Exit criteria', { max: 40, textMax: 600 }),
+      tools: parseItems(entry.tools ?? [], 'Tools', { max: 40, textMax: 300 }),
+      spend: { ...parts, total: Math.round(Object.values(parts).reduce((sum, part) => sum + part, 0) * 100) / 100 },
+      spendNote: text(entry.spendNote ?? '', 1000, 'Spend note'),
+    };
+  });
+  return {
+    summary: text(value.summary, 3000, 'Summary'),
+    engineVerdict: text(value.engineVerdict, 3000, 'Engine verdict'),
+    firstPhaseId: text(value.firstPhaseId, 40, 'First phase'),
+    firstPhaseFocus: text(value.firstPhaseFocus, 1500, 'First phase focus'),
+    startDate: dateOrEmpty(value.startDate, 'Start date'),
+    demoLockDate: dateOrEmpty(value.demoLockDate, 'Demo lock date'),
+    pacing: text(value.pacing, 1500, 'Pacing'),
+    phases,
+    weekly: value.weekly.map((entry) => {
+      expect(isObj(entry), 'Each weekly row must be an object.');
+      return {
+        id: cleanId(entry.id, weekIds),
+        week: intIn(entry.week ?? 1, 1, 520, 'Week'),
+        start: dateOrEmpty(entry.start ?? '', 'Week start'),
+        phase: text(entry.phase ?? '', 40, 'Week phase'),
+        focus: text(entry.focus ?? '', 1500, 'Week focus'),
+        clay: text(entry.clay ?? '', 600, "Clay's part"),
+        status: oneOf(entry.status ?? 'not_started', ROADMAP_STATUS, 'Week status'),
+      };
+    }),
+    workflow: parseItems(value.workflow, 'Workflow', { textMax: 800 }),
+    risks: parseItems(value.risks, 'Roadmap risks', { textMax: 800 }),
+    cuts: parseItems(value.cuts, 'Scope cuts', { textMax: 500 }),
+    research: value.research.map((entry) => {
+      expect(isObj(entry), 'Each research row must be an object.');
+      const url = text(entry.url ?? '', 500, 'Research link');
+      expect(url === '' || /^https?:\/\//.test(url), 'Research link must start with http:// or https://.');
+      return {
+        id: cleanId(entry.id, researchIds),
+        topic: text(entry.topic ?? '', 200, 'Research topic'),
+        finding: text(entry.finding ?? '', 2000, 'Research finding'),
+        cost: text(entry.cost ?? '', 500, 'Research cost'),
+        url,
+      };
+    }),
+    notVerified: parseItems(value.notVerified, 'Not verified', { textMax: 600 }),
+    sourceChecked: dateOrEmpty(value.sourceChecked ?? '', 'Source checked'),
+  };
+}
+
 export function parseHub(body) {
   expect(isObj(body), 'The hub must be a JSON object.');
   for (const key of HUB_KEYS) {
@@ -488,6 +581,7 @@ export function parseHub(body) {
     wipes: parseWipes(body.wipes),
     contentPolicy: parseContentPolicy(body.contentPolicy),
     housing: parseHousing(body.housing),
+    roadmap: body.roadmap === undefined ? seedRoadmap() : parseRoadmap(body.roadmap),
   };
 }
 
@@ -563,6 +657,8 @@ export function applySection(hub, section, body) {
       return { ...hub, contentPolicy: parseContentPolicy(body) };
     case 'housing':
       return { ...hub, housing: parseHousing(body) };
+    case 'roadmap':
+      return { ...hub, roadmap: parseRoadmap(body) };
     default:
       throw new HttpError(404, 'Unknown section.');
   }
@@ -620,6 +716,8 @@ export function sectionPayload(hub, section) {
       return hub.contentPolicy;
     case 'housing':
       return hub.housing;
+    case 'roadmap':
+      return hub.roadmap;
     default:
       return null;
   }

@@ -1,4 +1,5 @@
 import { seedHousing } from './housingSeed.js';
+import { seedRoadmap } from './roadmapSeed.js';
 
 function item(id, text) {
   return { id, text };
@@ -481,6 +482,7 @@ export function seedHub() {
       sourceChecked: '2026-12-07',
     },
     housing: seedHousing(),
+    roadmap: seedRoadmap(),
     updatedAt: '2026-12-07T18:00:00.000Z',
   };
 }

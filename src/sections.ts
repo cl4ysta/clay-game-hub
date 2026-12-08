@@ -52,6 +52,8 @@ export function sectionPayload(hub: Hub, section: Section): unknown {
       return hub.contentPolicy;
     case 'housing':
       return hub.housing;
+    case 'roadmap':
+      return hub.roadmap;
   }
 }
 
@@ -138,6 +140,9 @@ export function copySection(target: Hub, source: Hub, section: Section) {
       return;
     case 'housing':
       target.housing = source.housing;
+      return;
+    case 'roadmap':
+      target.roadmap = source.roadmap;
       return;
   }
 }

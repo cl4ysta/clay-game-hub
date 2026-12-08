@@ -136,6 +136,10 @@ describe('district hub API', () => {
     assert.ok(hub.housing.findings.length >= 10);
     assert.ok(hub.housing.findings.every((finding) => /^https?:\/\//.test(finding.sources)));
     assert.ok(hub.housing.clayRules.some((rule) => rule.basis === 'proposal'));
+    assert.equal(hub.roadmap.phases.length, 10);
+    assert.equal(hub.roadmap.weekly.length, 40);
+    assert.equal(hub.roadmap.phases.reduce((sum, phase) => sum + phase.spend.total, 0), 4890);
+    assert.ok(hub.roadmap.research.every((row) => /^https:\/\//.test(row.url)));
     assert.equal(hub.decisions.every((decision) => decision.date === '2026-12-07'), true);
     assert.match(hub.decisions[0].text, /Housing structure matches ROB RUN/);
     assert.equal(hub.decisions[0].status, 'chosen');
