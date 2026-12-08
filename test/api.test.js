@@ -130,7 +130,7 @@ describe('district hub API', () => {
     ]);
     assert.equal(hub.timeline.items.at(-1).kind, 'milestone');
     assert.equal(hub.timeline.items.at(-1).title, 'Demo release');
-    assert.equal(hub.decisions.length, 17);
+    assert.equal(hub.decisions.length, 20);
     assert.equal(hub.decisions.find((decision) => decision.id === 'dec-housing').date, '2026-12-07');
     assert.equal(hub.housing.clayDistricts.length, 5);
     assert.ok(hub.housing.findings.length >= 10);
@@ -141,8 +141,14 @@ describe('district hub API', () => {
     assert.equal(hub.roadmap.phases.reduce((sum, phase) => sum + phase.spend.total, 0), 4890);
     assert.ok(hub.roadmap.research.every((row) => /^https:\/\//.test(row.url)));
     assert.equal(hub.decisions.every((decision) => decision.date === '2026-12-07'), true);
-    assert.match(hub.decisions[0].text, /Housing structure matches ROB RUN/);
+    assert.match(hub.decisions[0].text, /Pace locked at 10 to 12 hours a week/);
     assert.equal(hub.decisions[0].status, 'chosen');
+    assert.ok(hub.decisions.some((decision) => decision.id === 'dec-freelance-polish'));
+    assert.ok(hub.decisions.some((decision) => decision.id === 'dec-pace'));
+    assert.match(hub.budget.freelancers.find((row) => row.id === 'free-net').why, /Kept for polish only/);
+    assert.match(hub.budget.freelancers.find((row) => row.id === 'free-shader').why, /Kept for polish only/);
+    assert.match(hub.roadmap.pacing, /Locked at 10 to 12 hours a week/);
+    assert.equal(hub.roadmap.risks.some((row) => /confirm or cut/.test(row.text)), false);
     assert.equal(hub.decisions.find((decision) => decision.text === 'Nudity of any kind').status, 'killed');
     assert.equal(hub.decisions.find((decision) => /roulette-style gambling/.test(decision.text)).status, 'chosen');
     assert.match(hub.contentPolicy.approach, /Mature Content Description only/);

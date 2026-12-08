@@ -1,12 +1,12 @@
 // Roadmap, weekly plan and AI-in-engine research. Prices and facts were read on 2026-12-07.
 const ROADMAP = {
- "summary": "Ten phases take District Holdout from a live design hub to a locked, playable demo build in 40 part-time weeks (Dec 14, 2026 to Sep 19, 2027), driven by an AI agent inside Unity 6.3 LTS with Fish-Net. Clay does design, art taste and playtesting; the agent writes the code.",
+ "summary": "Ten phases take District Holdout from a live design hub to a locked, playable demo build in 40 part-time weeks (Dec 14, 2026 to Sep 19, 2027), driven by an AI agent inside Unity 6.3 LTS with Fish-Net. Clay does design, art taste and playtesting; the agent writes the code. Pace is locked at 10 to 12 hours a week.",
  "engineVerdict": "Stay on Unity 6.3 LTS with Fish-Net. Unity gives free first-party agent tooling and Fish-Net has no player cap, while Godot's built-in networking showed mass disconnects at 80 to 100 clients in a published test. Nothing found is a compelling reason to switch, but Phase 1 ends with a 50-bot canary that can overturn this.",
  "firstPhaseId": "p0",
  "firstPhaseFocus": "Get the AI agent driving a real Unity 6.3 LTS project with Fish-Net and prove two players can see each other move on a headless server, before any art or game design.",
  "startDate": "2026-12-14",
  "demoLockDate": "2027-09-19",
- "pacing": "Assumes Clay can give about 10 to 12 hours a week. At 6 hours a week the same plan runs closer to 65 weeks, so cut scope before adding hours.",
+ "pacing": "Locked at 10 to 12 hours a week. The 40-week schedule, Dec 14, 2026 to Sep 19, 2027, stands.",
  "phases": [
   {
    "id": "p0",
@@ -252,7 +252,7 @@ const ROADMAP = {
     "hostingTests": 0,
     "total": 545
    },
-   "spendNote": "The $300 shader hire is optional: UTS3 is free, so hire only if the look will not come together."
+   "spendNote": "The $300 shader artist is kept. The AI is pushed as far as possible first; the artist comes in afterward only for polish. UTS3 stays the base shader."
   },
   {
    "id": "p3",
@@ -901,7 +901,7 @@ const ROADMAP = {
    "week": 11,
    "start": "2027-02-22",
    "phase": "p2",
-   "focus": "Import checklist under 30 minutes; optional shader review ($300). Buffer week.",
+   "focus": "Import checklist under 30 minutes; shader artist polish review ($300). Buffer week.",
    "clay": "Sign off the look",
    "status": "not_started"
   },
@@ -1195,6 +1195,10 @@ const ROADMAP = {
   {
    "id": "wf7",
    "text": "Cloud agent for pure server and C# work in Git; the local agent plus MCP for anything that needs the Editor open."
+  },
+  {
+   "id": "wf-polish",
+   "text": "Principle: the AI does the build and is pushed as far as possible first. Freelancers, including the $600 netcode consultant and the $300 shader artist, come in afterward only for polish. Whatever freelance help is needed is fine."
   }
  ],
  "risks": [
@@ -1216,7 +1220,7 @@ const ROADMAP = {
   },
   {
    "id": "rk5",
-   "text": "The plan assumes 10 to 12 hours a week. Response: buffer weeks at the end of each phase and the scope-cut ladder."
+   "text": "Pace is locked at 10 to 12 hours a week, and the 40-week schedule stands. If hours fall short, use the buffer weeks and the scope-cut ladder."
   },
   {
    "id": "rk6",
@@ -1229,10 +1233,6 @@ const ROADMAP = {
   {
    "id": "rk8",
    "text": "Server cost grows with always-on servers. Response: arena instances billed by the minute, one persistent server per district only when playtests need it."
-  },
-  {
-   "id": "rk9",
-   "text": "The brief says no human developer, but the hub budgets $600 for a netcode consultant and $300 for a shader artist. Response: they only review AI-written work; Clay should confirm or cut them."
   },
   {
    "id": "rk10",
