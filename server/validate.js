@@ -157,7 +157,7 @@ function parseLabels(value) {
 
 function parseName(value) {
   const name = text(typeof value === 'string' ? value : '', 80, 'Name');
-  return name || 'TBA';
+  return name || 'Black Draw';
 }
 
 function parseNameShortlist(value) {
@@ -179,6 +179,7 @@ function parseNameShortlist(value) {
       return {
         id: cleanId(entry.id, itemIds),
         title: requiredText(entry.title ?? '', 80, 'Shortlist title'),
+        picked: Boolean(entry.picked),
         rationale: text(entry.rationale ?? '', 500, 'Shortlist rationale'),
         conflict: text(entry.conflict ?? '', 1200, 'Shortlist conflict'),
       };

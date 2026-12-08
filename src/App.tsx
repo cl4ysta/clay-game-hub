@@ -113,6 +113,7 @@ function Studio({ open, onLock }: { open: boolean; onLock: () => void }) {
     <Shell
       route={route}
       title={title}
+      gameName={hubState.hub.name}
       status={hubState.status}
       error={hubState.error}
       onNavigate={navigate}

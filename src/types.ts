@@ -181,6 +181,7 @@ export type Roadmap = {
 export type NameShortlistItem = {
   id: string;
   title: string;
+  picked: boolean;
   rationale: string;
   conflict: string;
 };

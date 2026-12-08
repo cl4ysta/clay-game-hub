@@ -1,6 +1,6 @@
 # Project hub
 
-A private one-page studio dashboard for Clay's game (working title TBA). Clay and the assistant open the same page, edit the same notes, and the changes are stored on the server. The page checks for updates every few seconds.
+A private one-page studio dashboard for Clay's game, Black Draw (working title, subject to change). Clay and the assistant open the same page, edit the same notes, and the changes are stored on the server. The page checks for updates every few seconds.
 
 The writing is seeded from the Dec 7, 2026 design sheet and the project hub notes: name, concept, feature tiers, philosophy, open questions, budget, workflow, plus ideas, goals, plans, a spend ledger, the build timeline, and the decision log.
 
@@ -141,7 +141,7 @@ Array sections are a JSON array. Object sections are a JSON object. Item `id` va
 
 | Section | PUT body |
 | --- | --- |
-| `name` | `{ "value": "TBA", "workingLabels": ["Reaping Run"] }` |
+| `name` | `{ "value": "Black Draw", "workingLabels": [], "shortlist": { "...": "see seed" } }` |
 | `concept` | `{ "value": "...", "hook": "...", "pillars": [{ "id": "pillar-base", "text": "..." }] }` |
 | `features` | `{ "need": [], "love": [], "dream": [] }` |
 | `philosophy` | `[{ "text": "..." }]` |
@@ -172,7 +172,7 @@ Rename the game:
 curl -s -X PUT https://YOUR-URL/api/hub/name \
   -H "Authorization: Bearer $PORTAL_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"value":"TBA","workingLabels":["Reaping Run","District Holdout"]}'
+  -d '{"value":"Black Draw","workingLabels":[]}'
 ```
 
 Read the feature tiers, then write them back:

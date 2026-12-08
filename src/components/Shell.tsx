@@ -30,6 +30,7 @@ export function readRoute(): RouteId {
 export function Shell({
   route,
   title,
+  gameName,
   status,
   error,
   onNavigate,
@@ -42,6 +43,7 @@ export function Shell({
 }: {
   route: RouteId;
   title: string;
+  gameName: string;
   status: 'saved' | 'saving' | 'error';
   error: string | null;
   onNavigate: (id: RouteId) => void;
@@ -81,7 +83,11 @@ export function Shell({
         <button type="button" className="btn menu-btn" aria-expanded={menuOpen} aria-controls="sections-drawer" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? 'Close' : 'Menu'}
         </button>
-        <strong>{title}</strong>
+        <div className="topbar-brand">
+          <strong>{gameName}</strong>
+          <span className="topbar-status">working title, subject to change</span>
+        </div>
+        <span className="sr-only">{title}</span>
         <span className={`sync sync-${status}`}><span className="sync-dot" aria-hidden="true" />{statusLabel}</span>
       </header>
       {menuOpen && <button type="button" className="scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
@@ -90,8 +96,8 @@ export function Shell({
         <div className="mark">
           <span className="mark-dot" aria-hidden="true" />
           <div>
-            <strong>Project hub</strong>
-            <em>Clay's game</em>
+            <strong>{gameName}</strong>
+            <em>working title, subject to change</em>
           </div>
         </div>
         <nav className="nav" aria-label="Sections">

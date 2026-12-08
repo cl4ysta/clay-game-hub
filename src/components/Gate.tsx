@@ -27,8 +27,8 @@ export function Gate({ onUnlock }: { onUnlock: () => void }) {
         <div className="mark">
           <span className="mark-dot" aria-hidden="true" />
           <div>
-            <strong>Project hub</strong>
-            <em>Clay's game</em>
+            <strong>Black Draw</strong>
+            <em>working title, subject to change</em>
           </div>
         </div>
         <h1>Unlock the hub</h1>
@@ -65,8 +65,8 @@ export function Splash({ title, body }: { title: string; body?: string }) {
         <div className="mark">
           <span className="mark-dot" aria-hidden="true" />
           <div>
-            <strong>Project hub</strong>
-            <em>Clay's game</em>
+            <strong>Black Draw</strong>
+            <em>working title, subject to change</em>
           </div>
         </div>
         <h1>{title}</h1>

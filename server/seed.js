@@ -181,11 +181,27 @@ export function seedHub() {
       text: 'Pace locked at 10 to 12 hours a week; the 40-week schedule (Dec 14, 2026 to Sep 19, 2027) stands',
       reason: 'Clay\'s decision on a call on Dec 7, 2026. This replaces the earlier caveat that 6 hours a week would stretch the plan to about 65 weeks.',
     },
+    {
+      id: 'dec-name-shortlist',
+      seq: 21,
+      date: '2026-12-07',
+      status: 'chosen',
+      text: 'Name shortlist drafted, final pick pending Clay',
+      reason: 'Eight original-title candidates were drafted with conflict checks. The working title stays TBA until Clay picks one.',
+    },
+    {
+      id: 'dec-name-lock',
+      seq: 22,
+      date: '2026-12-07',
+      status: 'chosen',
+      text: 'Working title locked: Black Draw (subject to change)',
+      reason: 'Clay picked Black Draw as the working title. The shortlist entry was “The Black Draw.” It is a working title and is subject to change.',
+    },
   ];
 
   return {
-    name: 'TBA',
-    workingLabels: ['Reaping Run', 'District Holdout'],
+    name: 'Black Draw',
+    workingLabels: [],
     nameShortlist: seedNameShortlist(),
     concept: 'A persistent district MMO in the style of ROB RUN, with a Hunger Games arena mode. Players hold rentable templated settlements. Tribute selection is a lottery with a volunteer option, and a later election can send someone into a separate arena instance. Spectators watch live matches from the districts. Sponsors are a future system. Raid, pillage and capital-assault loops sit outside the arena. Dark, cel-shaded Sly Cooper aesthetic. Demo first.',
     hook: 'Players hold districts together on a shared server. Tributes are drawn for the arena. A win makes the district rich, and a death resets that character.',
@@ -284,7 +300,7 @@ export function seedHub() {
       ],
     },
     questions: [
-      question('q-name', 'Name: TBA, and Clay decides.'),
+      { id: 'q-name', text: 'Name: Black Draw (working title, subject to change).', resolved: true },
       question('q-offline', 'Offline tribute: what happens if the drawn player is offline?'),
       question('q-engine', 'Engine: Godot 4 or Unity, now that multiplayer comes first? Godot is simpler, but Unity has more proven multiplayer tooling for large player counts.'),
       question('q-cost', 'Server cost: dedicated servers are a recurring monthly cost that still needs pricing.'),

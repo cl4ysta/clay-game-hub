@@ -1,6 +1,6 @@
 // Roadmap, weekly plan and AI-in-engine research. Prices and facts were read on 2026-12-07.
 const ROADMAP = {
- "summary": "Ten phases take District Holdout from a live design hub to a locked, playable demo build in 40 part-time weeks (Dec 14, 2026 to Sep 19, 2027), driven by an AI agent inside Unity 6.3 LTS with Fish-Net. Clay does design, art taste and playtesting; the agent writes the code. Pace is locked at 10 to 12 hours a week.",
+ "summary": "Ten phases take Black Draw (working title, subject to change) from a live design hub to a locked, playable demo build in 40 part-time weeks (Dec 14, 2026 to Sep 19, 2027), driven by an AI agent inside Unity 6.3 LTS with Fish-Net. Clay does design, art taste and playtesting; the agent writes the code. Pace is locked at 10 to 12 hours a week.",
  "engineVerdict": "Stay on Unity 6.3 LTS with Fish-Net. Unity gives free first-party agent tooling and Fish-Net has no player cap, while Godot's built-in networking showed mass disconnects at 80 to 100 clients in a published test. Nothing found is a compelling reason to switch, but Phase 1 ends with a 50-bot canary that can overturn this.",
  "firstPhaseId": "p0",
  "firstPhaseFocus": "Get the AI agent driving a real Unity 6.3 LTS project with Fish-Net and prove two players can see each other move on a headless server, before any art or game design.",

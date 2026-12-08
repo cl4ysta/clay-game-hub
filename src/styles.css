@@ -159,6 +159,25 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 
 .topbar, .scrim { display: none; }
 
+.topbar-brand {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.topbar-brand strong,
+.topbar-status { display: block; }
+
+.topbar-status {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
 .main {
   min-width: 0;
   padding: 36px 40px 88px;
@@ -232,6 +251,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.name-status {
+  margin: 2px 0 10px;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
 .labels { color: var(--muted); }
@@ -759,6 +784,25 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
   font-size: 0.84rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+
+.shortlist-card.picked {
+  border-color: rgba(212, 180, 138, 0.45);
+  background: var(--accent-dim);
+}
+
+.pick-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 2px 8px;
+  border: 1px solid rgba(212, 180, 138, 0.45);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .shortlist-label {

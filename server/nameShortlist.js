@@ -11,8 +11,8 @@ export function emptyNameShortlist() {
 export function seedNameShortlist() {
   return {
     drafted: '2026-12-07',
-    status: 'Final pick pending Clay',
-    note: 'Working title stays TBA. These are original-title candidates only, not a legal clearance. Official USPTO TESS could not be queried from here (the site loaded but is a JavaScript app); notes below come from Steam store search, wider web search, Justia/web trademark search, and RDAP domain checks on Dec 7–8, 2026.',
+    status: 'working title, subject to change',
+    note: 'Clay picked Black Draw as the working title (subject to change). The shortlist entry was “The Black Draw.” These are original-title candidates, not a legal clearance. Official USPTO TESS could not be queried from here (the site loaded but is a JavaScript app); notes below come from Steam store search, wider web search, Justia/web trademark search, and RDAP domain checks on Dec 7–8, 2026.',
     items: [
       {
         id: 'ns-iron-levy',
@@ -47,7 +47,8 @@ export function seedNameShortlist() {
       {
         id: 'ns-black-draw',
         title: 'The Black Draw',
-        rationale: 'Names the dark lottery that sends someone into the arena, without saying “reaping” or “tribute games.”',
+        picked: true,
+        rationale: 'Picked as the working title Black Draw (subject to change). Names the dark lottery that sends someone into the arena, without saying “reaping” or “tribute games.”',
         conflict: 'No Steam game under this name. A Steam search for “Black Draw” only surfaced Black Dungeon: Draw A Card, a different title. theblackdraw.com appears unregistered in RDAP; blackdraw.com is registered (Feb 2025) but the site returned 404. The Quay Brothers art book The Black Drawings is a near phrase, not a game. No matching mark in web or Justia searches; official USPTO TESS could not be queried from here.',
       },
       {

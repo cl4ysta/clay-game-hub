@@ -62,7 +62,7 @@ describe('district hub API', () => {
 
   it('rejects the seed through the same checks the API uses', () => {
     const parsed = parseHub(seedHub());
-    assert.equal(parsed.name, 'TBA');
+    assert.equal(parsed.name, 'Black Draw');
     assert.equal(parsed.budget.total, 10000);
   });
 
@@ -92,10 +92,13 @@ describe('district hub API', () => {
     const response = await fetch(`${ctx.base}/api/hub`, { headers: { cookie } });
     assert.equal(response.status, 200);
     const hub = await response.json();
-    assert.equal(hub.name, 'TBA');
-    assert.deepEqual(hub.workingLabels, ['Reaping Run', 'District Holdout']);
+    assert.equal(hub.name, 'Black Draw');
+    assert.deepEqual(hub.workingLabels, []);
     assert.equal(hub.nameShortlist.items.length, 8);
     assert.equal(hub.nameShortlist.items[0].title, 'The Iron Levy');
+    const picked = hub.nameShortlist.items.find((item) => item.picked);
+    assert.equal(picked.title, 'The Black Draw');
+    assert.equal(hub.nameShortlist.status, 'working title, subject to change');
     assert.equal(hub.nameShortlist.termRenames.length, 3);
     assert.match(hub.concept, /ROB RUN/);
     assert.match(hub.concept, /rentable templated settlements/i);
@@ -111,7 +114,10 @@ describe('district hub API', () => {
     assert.match(hub.features.dream.map((item) => item.text).join(' '), /Quarter Quell/);
     assert.equal(hub.philosophy.length, 3);
     assert.equal(hub.questions.length, 11);
-    assert.equal(hub.questions.every((question) => question.resolved === false), true);
+    const nameQuestion = hub.questions.find((question) => question.id === 'q-name');
+    assert.equal(nameQuestion.resolved, true);
+    assert.match(nameQuestion.text, /Black Draw/);
+    assert.equal(hub.questions.filter((question) => question.id !== 'q-name').every((question) => question.resolved === false), true);
     assert.match(hub.questions.map((question) => question.text).join(' '), /offline/i);
     assert.match(hub.questions.map((question) => question.text).join(' '), /Godot 4 or Unity/);
     assert.match(hub.questions.map((question) => question.text).join(' '), /industries/);
@@ -133,7 +139,7 @@ describe('district hub API', () => {
     ]);
     assert.equal(hub.timeline.items.at(-1).kind, 'milestone');
     assert.equal(hub.timeline.items.at(-1).title, 'Demo release');
-    assert.equal(hub.decisions.length, 20);
+    assert.equal(hub.decisions.length, 22);
     assert.equal(hub.decisions.find((decision) => decision.id === 'dec-housing').date, '2026-12-07');
     assert.equal(hub.housing.clayDistricts.length, 5);
     assert.ok(hub.housing.findings.length >= 10);
@@ -144,10 +150,11 @@ describe('district hub API', () => {
     assert.equal(hub.roadmap.phases.reduce((sum, phase) => sum + phase.spend.total, 0), 4890);
     assert.ok(hub.roadmap.research.every((row) => /^https:\/\//.test(row.url)));
     assert.equal(hub.decisions.every((decision) => decision.date === '2026-12-07'), true);
-    assert.match(hub.decisions[0].text, /Pace locked at 10 to 12 hours a week/);
+    assert.match(hub.decisions[0].text, /Working title locked: Black Draw/);
     assert.equal(hub.decisions[0].status, 'chosen');
     assert.ok(hub.decisions.some((decision) => decision.id === 'dec-freelance-polish'));
     assert.ok(hub.decisions.some((decision) => decision.id === 'dec-pace'));
+    assert.ok(hub.decisions.some((decision) => decision.id === 'dec-name-lock'));
     assert.match(hub.budget.freelancers.find((row) => row.id === 'free-net').why, /Kept for polish only/);
     assert.match(hub.budget.freelancers.find((row) => row.id === 'free-shader').why, /Kept for polish only/);
     assert.match(hub.roadmap.pacing, /Locked at 10 to 12 hours a week/);

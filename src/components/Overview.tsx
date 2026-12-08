@@ -20,6 +20,7 @@ export function Overview({ hub, edit, hold, release, onJump }: EditorProps) {
           placeholder="Name the game"
           onChange={(value, immediate) => edit('name', (current) => ({ ...current, name: value }), immediate)}
         />
+        <p className="name-status">working title, subject to change</p>
         <div className="labels">
           <span>Working labels</span>
           {hub.workingLabels.map((label) => (
@@ -72,10 +73,11 @@ export function Overview({ hub, edit, hold, release, onJump }: EditorProps) {
           {hub.nameShortlist.note ? <p className="muted shortlist-note">{hub.nameShortlist.note}</p> : null}
           <ol className="shortlist">
             {hub.nameShortlist.items.map((item, index) => (
-              <li className="shortlist-card" key={item.id}>
+              <li className={`shortlist-card${item.picked ? ' picked' : ''}`} key={item.id}>
                 <p className="shortlist-title">
                   <span className="num-idx">{index + 1}</span>
                   {item.title}
+                  {item.picked ? <span className="pick-badge">Picked as Black Draw</span> : null}
                 </p>
                 <p>{item.rationale}</p>
                 <p className="muted"><span className="shortlist-label">Conflict check.</span> {item.conflict}</p>
