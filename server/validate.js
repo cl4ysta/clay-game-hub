@@ -1,0 +1,476 @@
+import { randomBytes } from 'node:crypto';
+import { HttpError } from './errors.js';
+
+export const SECTIONS = [
+  'name',
+  'concept',
+  'features',
+  'philosophy',
+  'multiplayer',
+  'art',
+  'loops',
+  'world',
+  'tribute',
+  'death',
+  'scope',
+  'questions',
+  'risks',
+  'ip',
+  'ideas',
+  'goals',
+  'plans',
+  'budget',
+  'workflow',
+  'timeline',
+  'decisions',
+];
+
+const HUB_KEYS = [
+  'name',
+  'workingLabels',
+  'concept',
+  'hook',
+  'pillars',
+  'features',
+  'philosophy',
+  'multiplayer',
+  'art',
+  'loops',
+  'world',
+  'tribute',
+  'death',
+  'scope',
+  'questions',
+  'risks',
+  'ipNote',
+  'budget',
+  'workflow',
+  'ideas',
+  'goals',
+  'plans',
+  'timeline',
+  'decisions',
+];
+
+function expect(condition, message) {
+  if (!condition) throw new HttpError(400, message);
+}
+
+function isObj(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function nid() {
+  return randomBytes(6).toString('base64url');
+}
+
+function cleanId(id, seen) {
+  const ok = typeof id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(id) && !seen.has(id);
+  const next = ok ? id : nid();
+  seen.add(next);
+  return next;
+}
+
+function text(value, max, field) {
+  expect(typeof value === 'string', `${field} must be text.`);
+  const trimmed = value.replace(/\r\n/g, '\n').trim();
+  expect(trimmed.length <= max, `${field} is too long (max ${max} characters).`);
+  return trimmed;
+}
+
+function requiredText(value, max, field) {
+  const trimmed = text(value ?? '', max, field);
+  expect(trimmed.length > 0, `${field} cannot be empty.`);
+  return trimmed;
+}
+
+function oneOf(value, allowed, field) {
+  expect(allowed.includes(value), `${field} must be ${allowed.join(' or ')}.`);
+  return value;
+}
+
+function money(value, field) {
+  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  expect(typeof number === 'number' && Number.isFinite(number), `${field} must be a number.`);
+  expect(number >= 0 && number <= 1_000_000_000, `${field} must be zero or a positive number.`);
+  return Math.round(number * 100) / 100;
+}
+
+function dateOrEmpty(value, field) {
+  if (value == null || value === '') return '';
+  expect(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value), `${field} must be a date as YYYY-MM-DD.`);
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  expect(
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day,
+    `${field} must be a real date.`,
+  );
+  return value;
+}
+
+function seqOf(value, fallback) {
+  const number = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.round(number);
+}
+
+function requireKeys(value, keys, label) {
+  expect(isObj(value), `${label} must be a JSON object.`);
+  for (const key of keys) {
+    expect(Object.prototype.hasOwnProperty.call(value, key), `${label} is missing "${key}".`);
+  }
+}
+
+function parseItems(value, field, { max = 200, textMax = 500 } = {}) {
+  expect(Array.isArray(value), `${field} must be a JSON array.`);
+  expect(value.length <= max, `${field} has too many rows.`);
+  const seen = new Set();
+  return value.map((entry) => ({
+    id: cleanId(isObj(entry) ? entry.id : undefined, seen),
+    text: text(typeof entry === 'string' ? entry : (isObj(entry) ? entry.text ?? '' : ''), textMax, field),
+  }));
+}
+
+function parseLabels(value) {
+  expect(Array.isArray(value), 'Working labels must be a JSON array.');
+  expect(value.length <= 12, 'Too many working labels.');
+  const labels = [];
+  for (const entry of value) {
+    expect(typeof entry === 'string', 'Each working label must be text.');
+    const label = entry.trim();
+    if (!label) continue;
+    expect(label.length <= 40, 'Working labels must be 40 characters or fewer.');
+    if (!labels.some((existing) => existing.toLowerCase() === label.toLowerCase())) labels.push(label);
+  }
+  return labels;
+}
+
+function parseName(value) {
+  const name = text(typeof value === 'string' ? value : '', 80, 'Name');
+  return name || 'TBA';
+}
+
+function parsePillars(value) {
+  return parseItems(value, 'Pillars', { textMax: 300 });
+}
+
+function parseFeatures(value) {
+  requireKeys(value, ['need', 'love', 'dream'], 'Features');
+  return {
+    need: parseItems(value.need, 'Need to have'),
+    love: parseItems(value.love, 'Would love to have'),
+    dream: parseItems(value.dream, 'Absolute dream'),
+  };
+}
+
+function parseLoops(value) {
+  requireKeys(value, ['moment', 'session', 'cycle'], 'Loops');
+  return {
+    moment: text(value.moment, 1000, 'Moment to moment'),
+    session: text(value.session, 1000, 'Session loop'),
+    cycle: text(value.cycle, 1000, 'Cycle'),
+  };
+}
+
+function parseScope(value) {
+  requireKeys(value, ['p0', 'p1', 'p2', 'cut'], 'Scope');
+  return {
+    p0: parseItems(value.p0, 'P0'),
+    p1: parseItems(value.p1, 'P1'),
+    p2: parseItems(value.p2, 'P2'),
+    cut: parseItems(value.cut, 'Cut'),
+  };
+}
+
+function parseQuestions(value) {
+  expect(Array.isArray(value), 'Questions must be a JSON array.');
+  expect(value.length <= 200, 'Too many questions.');
+  const seen = new Set();
+  return value.map((entry) => ({
+    id: cleanId(isObj(entry) ? entry.id : undefined, seen),
+    text: text(typeof entry === 'string' ? entry : (isObj(entry) ? entry.text ?? '' : ''), 500, 'Question'),
+    resolved: Boolean(isObj(entry) && entry.resolved),
+  }));
+}
+
+function parseTags(value) {
+  expect(Array.isArray(value), 'Tags must be a JSON array.');
+  const tags = [];
+  for (const entry of value) {
+    expect(typeof entry === 'string', 'Each tag must be text.');
+    const tag = entry.trim();
+    if (!tag) continue;
+    expect(tag.length <= 24, 'Tags must be 24 characters or fewer.');
+    if (!tags.some((existing) => existing.toLowerCase() === tag.toLowerCase())) tags.push(tag);
+    expect(tags.length <= 8, 'An idea can have at most 8 tags.');
+  }
+  return tags;
+}
+
+function parseIdeas(value) {
+  expect(Array.isArray(value), 'Ideas must be a JSON array.');
+  expect(value.length <= 300, 'Too many ideas.');
+  const seen = new Set();
+  return value.map((entry) => {
+    expect(isObj(entry) || typeof entry === 'string', 'Each idea must be an object.');
+    const source = typeof entry === 'string' ? { text: entry } : entry;
+    const promoted = source.promotedTier == null || source.promotedTier === '' ? null : source.promotedTier;
+    return {
+      id: cleanId(source.id, seen),
+      text: text(source.text ?? '', 500, 'Idea'),
+      tags: parseTags(source.tags ?? []),
+      promotedTier: promoted == null ? null : oneOf(promoted, ['need', 'love', 'dream'], 'Promoted tier'),
+      createdAt: dateOrEmpty(source.createdAt ?? '', 'Idea date'),
+    };
+  });
+}
+
+function parseGoals(value) {
+  expect(Array.isArray(value), 'Goals must be a JSON array.');
+  expect(value.length <= 200, 'Too many goals.');
+  const seen = new Set();
+  return value.map((entry) => {
+    expect(isObj(entry), 'Each goal must be an object with text and status.');
+    return {
+      id: cleanId(entry.id, seen),
+      text: text(entry.text ?? '', 500, 'Goal'),
+      status: oneOf(entry.status ?? 'not_started', ['not_started', 'in_progress', 'done'], 'Goal status'),
+    };
+  });
+}
+
+function parseBudget(value) {
+  requireKeys(value, ['total', 'items', 'reserveNote', 'steamNote', 'spends'], 'Budget');
+  expect(Array.isArray(value.items), 'Planned items must be a JSON array.');
+  expect(value.items.length <= 100, 'Too many planned items.');
+  expect(Array.isArray(value.spends), 'The spend ledger must be a JSON array.');
+  expect(value.spends.length <= 500, 'Too many spend rows.');
+  const itemIds = new Set();
+  const spendIds = new Set();
+  return {
+    total: money(value.total, 'Budget total'),
+    items: value.items.map((entry) => {
+      expect(isObj(entry), 'Each planned item must be an object.');
+      return {
+        id: cleanId(entry.id, itemIds),
+        label: text(entry.label ?? '', 120, 'Planned item'),
+        amount: money(entry.amount, 'Planned amount'),
+      };
+    }),
+    reserveNote: text(value.reserveNote ?? '', 2000, 'Reserve note'),
+    steamNote: text(value.steamNote ?? '', 2000, 'Steam note'),
+    spends: value.spends.map((entry) => {
+      expect(isObj(entry), 'Each spend row must be an object.');
+      return {
+        id: cleanId(entry.id, spendIds),
+        date: dateOrEmpty(entry.date ?? '', 'Spend date'),
+        item: text(entry.item ?? '', 200, 'Spend item'),
+        category: text(entry.category ?? '', 60, 'Category'),
+        amount: money(entry.amount, 'Spend amount'),
+        against: oneOf(entry.against ?? 'reserve', ['reserve', 'planned'], 'Spend against'),
+      };
+    }),
+  };
+}
+
+function parseWorkflow(value) {
+  requireKeys(value, ['aiHandles', 'clayHandles', 'antiSlop', 'buildOrder', 'note'], 'Workflow');
+  return {
+    aiHandles: parseItems(value.aiHandles, 'AI handles'),
+    clayHandles: parseItems(value.clayHandles, 'Clay handles'),
+    antiSlop: parseItems(value.antiSlop, 'Anti-slop rules'),
+    buildOrder: parseItems(value.buildOrder, 'Build order'),
+    note: text(value.note ?? '', 2000, 'Workflow note'),
+  };
+}
+
+function parseTimeline(value) {
+  requireKeys(value, ['note', 'items'], 'Timeline');
+  expect(Array.isArray(value.items), 'Timeline items must be a JSON array.');
+  expect(value.items.length <= 100, 'Too many timeline rows.');
+  const seen = new Set();
+  return {
+    note: text(value.note ?? '', 2000, 'Timeline note'),
+    items: value.items.map((entry) => {
+      expect(isObj(entry), 'Each timeline row must be an object.');
+      return {
+        id: cleanId(entry.id, seen),
+        title: text(entry.title ?? '', 200, 'Timeline title'),
+        detail: text(entry.detail ?? '', 1000, 'Timeline detail'),
+        targetDate: dateOrEmpty(entry.targetDate ?? '', 'Target date'),
+        status: oneOf(entry.status ?? 'not_started', ['not_started', 'in_progress', 'done'], 'Timeline status'),
+        kind: oneOf(entry.kind ?? 'phase', ['phase', 'milestone'], 'Timeline kind'),
+      };
+    }),
+  };
+}
+
+export function sortDecisions(list) {
+  return [...list].sort((a, b) => {
+    const left = a.date || '0000-00-00';
+    const right = b.date || '0000-00-00';
+    if (left !== right) return left < right ? 1 : -1;
+    return (b.seq || 0) - (a.seq || 0);
+  });
+}
+
+function parseDecisions(value) {
+  expect(Array.isArray(value), 'Decisions must be a JSON array.');
+  expect(value.length <= 300, 'Too many decisions.');
+  const seen = new Set();
+  const parsed = value.map((entry, index) => {
+    expect(isObj(entry), 'Each decision must be an object.');
+    return {
+      id: cleanId(entry.id, seen),
+      date: dateOrEmpty(entry.date ?? '', 'Decision date'),
+      text: requiredText(entry.text, 500, 'Decision'),
+      status: oneOf(entry.status, ['chosen', 'killed'], 'Decision status'),
+      reason: text(entry.reason ?? '', 1000, 'Reason'),
+      seq: seqOf(entry.seq, index + 1),
+    };
+  });
+  return sortDecisions(parsed);
+}
+
+export function parseHub(body) {
+  expect(isObj(body), 'The hub must be a JSON object.');
+  for (const key of HUB_KEYS) {
+    expect(Object.prototype.hasOwnProperty.call(body, key), `Missing "${key}". GET /api/hub, edit that document, and PUT it back.`);
+  }
+  return {
+    name: parseName(body.name),
+    workingLabels: parseLabels(body.workingLabels),
+    concept: text(body.concept, 4000, 'Concept'),
+    hook: text(body.hook, 2000, 'Hook'),
+    pillars: parsePillars(body.pillars),
+    features: parseFeatures(body.features),
+    philosophy: parseItems(body.philosophy, 'Philosophy'),
+    multiplayer: parseItems(body.multiplayer, 'Multiplayer'),
+    art: parseItems(body.art, 'Art direction'),
+    loops: parseLoops(body.loops),
+    world: parseItems(body.world, 'World'),
+    tribute: parseItems(body.tribute, 'Tribute'),
+    death: parseItems(body.death, 'Death rule'),
+    scope: parseScope(body.scope),
+    questions: parseQuestions(body.questions),
+    risks: parseItems(body.risks, 'Risks'),
+    ipNote: text(body.ipNote, 2000, 'IP note'),
+    budget: parseBudget(body.budget),
+    workflow: parseWorkflow(body.workflow),
+    ideas: parseIdeas(body.ideas),
+    goals: parseGoals(body.goals),
+    plans: parseItems(body.plans, 'Plans'),
+    timeline: parseTimeline(body.timeline),
+    decisions: parseDecisions(body.decisions),
+  };
+}
+
+export function applySection(hub, section, body) {
+  expect(SECTIONS.includes(section), 'Unknown section.');
+  if (body === undefined || body === null) {
+    throw new HttpError(400, 'Send a JSON body with Content-Type: application/json.');
+  }
+  switch (section) {
+    case 'name':
+      requireKeys(body, ['value', 'workingLabels'], 'Name');
+      return { ...hub, name: parseName(body.value), workingLabels: parseLabels(body.workingLabels) };
+    case 'concept':
+      requireKeys(body, ['value', 'hook', 'pillars'], 'Concept');
+      return {
+        ...hub,
+        concept: text(body.value, 4000, 'Concept'),
+        hook: text(body.hook, 2000, 'Hook'),
+        pillars: parsePillars(body.pillars),
+      };
+    case 'features':
+      return { ...hub, features: parseFeatures(body) };
+    case 'philosophy':
+      return { ...hub, philosophy: parseItems(body, 'Philosophy') };
+    case 'multiplayer':
+      return { ...hub, multiplayer: parseItems(body, 'Multiplayer') };
+    case 'art':
+      return { ...hub, art: parseItems(body, 'Art direction') };
+    case 'loops':
+      return { ...hub, loops: parseLoops(body) };
+    case 'world':
+      return { ...hub, world: parseItems(body, 'World') };
+    case 'tribute':
+      return { ...hub, tribute: parseItems(body, 'Tribute') };
+    case 'death':
+      return { ...hub, death: parseItems(body, 'Death rule') };
+    case 'scope':
+      return { ...hub, scope: parseScope(body) };
+    case 'questions':
+      return { ...hub, questions: parseQuestions(body) };
+    case 'risks':
+      return { ...hub, risks: parseItems(body, 'Risks') };
+    case 'ip':
+      requireKeys(body, ['value'], 'IP note');
+      return { ...hub, ipNote: text(body.value, 2000, 'IP note') };
+    case 'ideas':
+      return { ...hub, ideas: parseIdeas(body) };
+    case 'goals':
+      return { ...hub, goals: parseGoals(body) };
+    case 'plans':
+      return { ...hub, plans: parseItems(body, 'Plans') };
+    case 'budget':
+      return { ...hub, budget: parseBudget(body) };
+    case 'workflow':
+      return { ...hub, workflow: parseWorkflow(body) };
+    case 'timeline':
+      return { ...hub, timeline: parseTimeline(body) };
+    case 'decisions':
+      return { ...hub, decisions: parseDecisions(body) };
+    default:
+      throw new HttpError(404, 'Unknown section.');
+  }
+}
+
+export function sectionPayload(hub, section) {
+  switch (section) {
+    case 'name':
+      return { value: hub.name, workingLabels: hub.workingLabels };
+    case 'concept':
+      return { value: hub.concept, hook: hub.hook, pillars: hub.pillars };
+    case 'features':
+      return hub.features;
+    case 'philosophy':
+      return hub.philosophy;
+    case 'multiplayer':
+      return hub.multiplayer;
+    case 'art':
+      return hub.art;
+    case 'loops':
+      return hub.loops;
+    case 'world':
+      return hub.world;
+    case 'tribute':
+      return hub.tribute;
+    case 'death':
+      return hub.death;
+    case 'scope':
+      return hub.scope;
+    case 'questions':
+      return hub.questions;
+    case 'risks':
+      return hub.risks;
+    case 'ip':
+      return { value: hub.ipNote };
+    case 'ideas':
+      return hub.ideas;
+    case 'goals':
+      return hub.goals;
+    case 'plans':
+      return hub.plans;
+    case 'budget':
+      return hub.budget;
+    case 'workflow':
+      return hub.workflow;
+    case 'timeline':
+      return hub.timeline;
+    case 'decisions':
+      return hub.decisions;
+    default:
+      return null;
+  }
+}

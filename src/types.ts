@@ -1,0 +1,129 @@
+export type IdItem = { id: string; text: string };
+
+export type TierName = 'need' | 'love' | 'dream';
+
+export type Idea = {
+  id: string;
+  text: string;
+  tags: string[];
+  promotedTier: TierName | null;
+  createdAt: string;
+};
+
+export type GoalStatus = 'not_started' | 'in_progress' | 'done';
+
+export type Goal = { id: string; text: string; status: GoalStatus };
+
+export type Question = { id: string; text: string; resolved: boolean };
+
+export type BudgetItem = { id: string; label: string; amount: number };
+
+export type Spend = {
+  id: string;
+  date: string;
+  item: string;
+  category: string;
+  amount: number;
+  against: 'reserve' | 'planned';
+};
+
+export type Budget = {
+  total: number;
+  items: BudgetItem[];
+  reserveNote: string;
+  steamNote: string;
+  spends: Spend[];
+};
+
+export type Workflow = {
+  aiHandles: IdItem[];
+  clayHandles: IdItem[];
+  antiSlop: IdItem[];
+  buildOrder: IdItem[];
+  note: string;
+};
+
+export type Phase = {
+  id: string;
+  title: string;
+  detail: string;
+  targetDate: string;
+  status: GoalStatus;
+  kind: 'phase' | 'milestone';
+};
+
+export type Timeline = { note: string; items: Phase[] };
+
+export type Decision = {
+  id: string;
+  date: string;
+  text: string;
+  status: 'chosen' | 'killed';
+  reason: string;
+  seq: number;
+};
+
+export type Features = { need: IdItem[]; love: IdItem[]; dream: IdItem[] };
+
+export type Scope = { p0: IdItem[]; p1: IdItem[]; p2: IdItem[]; cut: IdItem[] };
+
+export type Loops = { moment: string; session: string; cycle: string };
+
+export type Hub = {
+  name: string;
+  workingLabels: string[];
+  concept: string;
+  hook: string;
+  pillars: IdItem[];
+  features: Features;
+  philosophy: IdItem[];
+  multiplayer: IdItem[];
+  art: IdItem[];
+  loops: Loops;
+  world: IdItem[];
+  tribute: IdItem[];
+  death: IdItem[];
+  scope: Scope;
+  questions: Question[];
+  risks: IdItem[];
+  ipNote: string;
+  budget: Budget;
+  workflow: Workflow;
+  ideas: Idea[];
+  goals: Goal[];
+  plans: IdItem[];
+  timeline: Timeline;
+  decisions: Decision[];
+  updatedAt: string;
+};
+
+export type Section =
+  | 'name'
+  | 'concept'
+  | 'features'
+  | 'philosophy'
+  | 'multiplayer'
+  | 'art'
+  | 'loops'
+  | 'world'
+  | 'tribute'
+  | 'death'
+  | 'scope'
+  | 'questions'
+  | 'risks'
+  | 'ip'
+  | 'ideas'
+  | 'goals'
+  | 'plans'
+  | 'budget'
+  | 'workflow'
+  | 'timeline'
+  | 'decisions';
+
+export type EditorProps = {
+  hub: Hub;
+  edit: (section: Section, recipe: (hub: Hub) => Hub, immediate?: boolean) => void;
+  hold: (section: Section) => void;
+  release: (section: Section) => void;
+  onJump?: (id: string) => void;
+};

@@ -1,0 +1,55 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { seedHub } from './seed.js';
+import { sortDecisions } from './validate.js';
+
+function present(doc) {
+  return { ...doc, decisions: sortDecisions(doc.decisions || []) };
+}
+
+export function openStore(dataDir) {
+  fs.mkdirSync(dataDir, { recursive: true });
+  const db = new DatabaseSync(path.join(dataDir, 'hub.sqlite'));
+  db.exec('PRAGMA journal_mode = WAL;');
+  db.exec('PRAGMA busy_timeout = 3000;');
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS hub (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+
+  const existing = db.prepare('SELECT json FROM hub WHERE id = 1').get();
+  if (!existing) {
+    const seeded = present(seedHub());
+    db.prepare('INSERT INTO hub (id, json, updated_at) VALUES (1, ?, ?)').run(JSON.stringify(seeded), seeded.updatedAt);
+  }
+
+  function read() {
+    const row = db.prepare('SELECT json FROM hub WHERE id = 1').get();
+    return present(JSON.parse(row.json));
+  }
+
+  function write(doc) {
+    const next = present({ ...doc, updatedAt: new Date().toISOString() });
+    db.prepare('UPDATE hub SET json = ?, updated_at = ? WHERE id = 1').run(JSON.stringify(next), next.updatedAt);
+    return next;
+  }
+
+  function update(mutator) {
+    return write(mutator(read()));
+  }
+
+  function close() {
+    try {
+      db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+    } catch {
+      // The file is still consistent if the checkpoint cannot run.
+    }
+    db.close();
+  }
+
+  return { read, write, update, close };
+}
