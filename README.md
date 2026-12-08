@@ -67,14 +67,21 @@ Setting `PORTAL_PASSPHRASE` signs the page. Clearing it opens the page to anyone
 
 ## Put it on the internet
 
-This environment cannot sign in to Render, so there is no public URL yet. `render.yaml` is a free web service plus a free Postgres database. No disk. No passphrase. The health check is `/api/health` and does not wait on the database, so a cold start can answer.
+This environment cannot sign in to Render, so there is no public URL yet. `render.yaml` is a starter web service plus a starter Postgres database. There is no disk. The hub row is one JSONB document. The first empty database is seeded on startup. Leave `PORTAL_PASSPHRASE` unset and the page has no passphrase screen. `/api/health` does not touch the database.
+
+Render runs:
+
+- Node `22` (`NODE_VERSION=22`, and `engines.node` is `>=22`)
+- Build: `npm install && npm run build`
+- Start: `npm start`
+- Env: `NODE_ENV=production`, `DATABASE_URL` from the Postgres instance, `PORTAL_API_TOKEN`. `PORT` is set by Render. Do not set `PORTAL_PASSPHRASE` unless you want the gate back.
 
 ### Render
 
-1. Put this project on a GitHub repository Render can clone. The Origin draft is private, so Render cannot clone it until the code is on GitHub.
-2. In Render, choose **New** → **Blueprint** and select that repo.
+1. Put this project on a Git URL Render can clone without your Origin login. A private Origin URL is not that. A GitHub repo connected to Render is.
+2. In Render, choose **New** → **Blueprint** and select that repo. It reads `render.yaml`.
 3. When it asks, set `PORTAL_API_TOKEN`. Leave `PORTAL_PASSPHRASE` unset.
-4. Deploy. Open the `onrender.com` URL. The hub loads without a passphrase screen.
+4. Deploy. Open the `onrender.com` URL.
 
 ### Railway
 

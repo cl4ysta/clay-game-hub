@@ -9,8 +9,19 @@ function present(doc) {
 const { Pool } = pg;
 
 function sslOption(databaseUrl) {
-  if (/localhost|127\.0\.0\.1/.test(databaseUrl)) return false;
-  return { rejectUnauthorized: false };
+  if (/@(localhost|127\.0\.0\.1)(:|\/)/.test(databaseUrl)) return false;
+  // External Render URLs include render.com and require TLS.
+  // Internal URLs are a short host such as dpg-…-a and do not.
+  // Honor an explicit sslmode as well, so a copied external string still verifies loosely.
+  const external = /render\.com|onrender\.com/.test(databaseUrl);
+  const requested = /[?&]sslmode=(require|verify-ca|verify-full|prefer)/.test(databaseUrl);
+  if (external || requested) return { rejectUnauthorized: false };
+  return false;
+}
+
+function asDoc(value) {
+  const doc = typeof value === 'string' ? JSON.parse(value) : value;
+  return present(doc);
 }
 
 export function openPostgres(databaseUrl) {
@@ -30,7 +41,7 @@ export function openPostgres(databaseUrl) {
         await pool.query(`
           CREATE TABLE IF NOT EXISTS hub (
             id INTEGER PRIMARY KEY CHECK (id = 1),
-            json TEXT NOT NULL,
+            doc JSONB NOT NULL,
             updated_at TEXT NOT NULL
           );
         `);
@@ -39,7 +50,7 @@ export function openPostgres(databaseUrl) {
           const seeded = present(seedHub());
           try {
             await pool.query(
-              'INSERT INTO hub (id, json, updated_at) VALUES (1, $1, $2)',
+              'INSERT INTO hub (id, doc, updated_at) VALUES (1, $1::jsonb, $2)',
               [JSON.stringify(seeded), seeded.updatedAt],
             );
           } catch (error) {
@@ -56,14 +67,14 @@ export function openPostgres(databaseUrl) {
 
   async function read() {
     await ensure();
-    const result = await pool.query('SELECT json FROM hub WHERE id = 1');
-    return present(JSON.parse(result.rows[0].json));
+    const result = await pool.query('SELECT doc FROM hub WHERE id = 1');
+    return asDoc(result.rows[0].doc);
   }
 
   async function write(doc) {
     await ensure();
     const next = present({ ...doc, updatedAt: new Date().toISOString() });
-    await pool.query('UPDATE hub SET json = $1, updated_at = $2 WHERE id = 1', [JSON.stringify(next), next.updatedAt]);
+    await pool.query('UPDATE hub SET doc = $1::jsonb, updated_at = $2 WHERE id = 1', [JSON.stringify(next), next.updatedAt]);
     return next;
   }
 
@@ -72,10 +83,10 @@ export function openPostgres(databaseUrl) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      const result = await client.query('SELECT json FROM hub WHERE id = 1 FOR UPDATE');
-      const current = present(JSON.parse(result.rows[0].json));
+      const result = await client.query('SELECT doc FROM hub WHERE id = 1 FOR UPDATE');
+      const current = asDoc(result.rows[0].doc);
       const next = present({ ...mutator(current), updatedAt: new Date().toISOString() });
-      await client.query('UPDATE hub SET json = $1, updated_at = $2 WHERE id = 1', [JSON.stringify(next), next.updatedAt]);
+      await client.query('UPDATE hub SET doc = $1::jsonb, updated_at = $2 WHERE id = 1', [JSON.stringify(next), next.updatedAt]);
       await client.query('COMMIT');
       return next;
     } catch (error) {
